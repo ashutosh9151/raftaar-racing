@@ -36,9 +36,10 @@
 
 ## 📸 Screenshots & Preview
 
-| 🏎️ 360° Performance Showroom | 🌧️ Live Race & Nitro HUD |
+| 🏎️ 360° Performance Showroom | 🏁 Live Race & Nitro HUD |
 | :---: | :---: |
-| <img src="https://placehold.co/600x340/07090e/ffae00?text=RAFTAAR+360%C2%B0+Showroom+%26+Garage" alt="Showroom Preview" width="100%"/> | <img src="https://placehold.co/600x340/07090e/00f0ff?text=Live+3D+Track+%26+Nitro+Telemetry" alt="Gameplay Preview" width="100%"/> |
+| <img src="screenshots/360%C2%B0%20Performance%20Showroom.jpg" alt="Showroom Preview" width="100%"> | <img src="screenshots/Live%20Race%20%26%20Nitro%20HUD.jpg" alt="Gameplay Preview" width="100%"> |
+| RAFTAAR 360° Showroom & Garage | Live 3D Track & Nitro Telemetry |
 
 ---
 
