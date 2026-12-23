@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>RAFTAAR: Jahan Rukna Mana Hai</title>
+<meta name="description" content="RAFTAAR - Jahan Rukna Mana Hai. 3D arcade racing game with Hindi + English commentary, 16 vehicles and 6 circuits." />
+<meta name="theme-color" content="#07090e" />
+<meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="RAFTAAR" />
+<meta name="application-name" content="RAFTAAR" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 <style>
   :root {
     --obsidian: #07090e;
@@ -196,6 +207,31 @@
     75% { transform: translate(-2px, -2px); }
     100% { transform: translate(2px, 2px); }
   }
+  /* ===== PWA / Mobile App additions ===== */
+  html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
+  canvas#game-canvas { touch-action: none; }
+  .touch-btn { touch-action: none; -webkit-touch-callout: none; }
+  .btn-race { touch-action: manipulation; }
+  .swatch.selected { box-shadow: 0 0 0 3px #07090e, 0 0 0 5px var(--gold); transform: scale(1.08); }
+  #pwa-install-btn { display: none; align-items: center; gap: 6px; }
+  #pwa-install-btn.show { display: inline-flex; }
+  html.pwa-standalone #pwa-install-btn { display: none !important; }
+  @supports (padding: env(safe-area-inset-top)) {
+    #loading-screen {
+      padding-top: calc(24px + env(safe-area-inset-top));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    #main-menu.overlay {
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+    #race-hud {
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    }
+    #commentary-banner { top: calc(96px + env(safe-area-inset-top)); }
+    .modal-backdrop {
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    }
+  }
 </style>
 </head>
 <body>
@@ -230,6 +266,7 @@
       <button id="btn-daily" class="btn-race btn-dark stat-pill">🎁 DAILY BONUS</button>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button id="pwa-install-btn" class="btn-race btn-gold stat-pill" type="button">⬇️ INSTALL APP</button>
       <button id="btn-lang" class="btn-race btn-dark stat-pill">🎙️ COMMENTARY: HINDI</button>
       <button id="btn-settings" class="btn-race btn-dark stat-pill">🔊 AUDIO</button>
     </div>
@@ -321,6 +358,7 @@
       </label>
       <button id="btn-mute-toggle" class="btn-race btn-dark" style="padding:10px; font-weight:800;">🔊 SOUND: ON</button>
       <button id="btn-test-voice" class="btn-race btn-gold" style="padding:10px; font-weight:800;">🎙️ TEST COMMENTATOR VOICE</button>
+      <button id="btn-reset-save" class="btn-race btn-dark" style="padding:10px; font-weight:800;">🗑️ RESET ALL PROGRESS</button>
     </div>
   </div>
 </div>
@@ -469,8 +507,52 @@ const state = {
   tuneLevel: 1,
   lang: 'HI', // 'HI' or 'EN'
   muted: false,
-  volume: 0.8
+  volume: 0.8,
+  lastDaily: ''
 };
+
+// --- SAVE / LOAD (localStorage) ---
+const SAVE_KEY = 'raftaar_save_v1';
+const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'lang', 'muted', 'volume', 'lastDaily'];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return;
+    const num = (v, min, max, fb) => (typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : fb);
+    state.coins = Math.floor(num(data.coins, 0, 1000000000, state.coins));
+    state.xp = Math.floor(num(data.xp, 0, 499, state.xp));
+    state.level = Math.floor(num(data.level, 1, 999, state.level));
+    state.careerStage = Math.floor(num(data.careerStage, 1, 50, state.careerStage));
+    if (Array.isArray(data.owned)) {
+      const valid = data.owned.filter(id => typeof id === 'string' && VEHICLES.some(v => v.id === id));
+      if (valid.length) state.owned = Array.from(new Set(['falcon_gt', ...valid]));
+    }
+    if (typeof data.selectedVeh === 'string' && state.owned.includes(data.selectedVeh)) state.selectedVeh = data.selectedVeh;
+    if (typeof data.selectedTrack === 'string' && TRACKS.some(t => t.id === data.selectedTrack)) state.selectedTrack = data.selectedTrack;
+    if (typeof data.selectedMode === 'string' && MODES.some(m => m.id === data.selectedMode)) state.selectedMode = data.selectedMode;
+    if (typeof data.paint === 'string' && /^#[0-9a-f]{6}$/i.test(data.paint)) state.paint = data.paint;
+    if (typeof data.neon === 'string' && /^#[0-9a-f]{6}$/i.test(data.neon)) state.neon = data.neon;
+    state.rimIdx = Math.floor(num(data.rimIdx, 0, 3, state.rimIdx));
+    state.spoilerIdx = Math.floor(num(data.spoilerIdx, 0, 2, state.spoilerIdx));
+    state.exhaustIdx = Math.floor(num(data.exhaustIdx, 0, 2, state.exhaustIdx));
+    state.tuneLevel = Math.floor(num(data.tuneLevel, 1, 5, state.tuneLevel));
+    if (data.lang === 'HI' || data.lang === 'EN') state.lang = data.lang;
+    if (typeof data.muted === 'boolean') state.muted = data.muted;
+    state.volume = num(data.volume, 0, 1, state.volume);
+    if (typeof data.lastDaily === 'string') state.lastDaily = data.lastDaily;
+  } catch (e) {}
+}
+function saveState() {
+  try {
+    const snapshot = {};
+    for (const k of SAVE_FIELDS) snapshot[k] = state[k];
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+  } catch (e) {}
+}
+loadState();
 
 // --- ACOUSTIC WEB AUDIO ENGINE ---
 class AcousticEngine {
@@ -752,6 +834,7 @@ window.addEventListener('pointermove', e => {
   }
 });
 window.addEventListener('pointerup', () => { draggingShowroom = false; });
+window.addEventListener('pointercancel', () => { draggingShowroom = false; });
 
 function getCurrentVehicle() {
   return VEHICLES.find(v => v.id === state.selectedVeh) || VEHICLES[0];
@@ -783,32 +866,53 @@ const race = {
   timeElapsed: 0
 };
 
+let countdownTimer = null;
+function stopCountdown() {
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+}
+
 const keys = {};
+function clearKeys() {
+  for (const k in keys) keys[k] = false;
+  draggingShowroom = false;
+}
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
-  if (e.code === 'Space') {
+  if (e.code === 'Space' && race.active) {
     e.preventDefault();
     activateNitro();
   }
 });
 document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener('blur', clearKeys);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearKeys(); saveState(); }
+});
+window.addEventListener('pagehide', saveState);
 
 function bindTouch(id, key) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.addEventListener('pointerdown', e => { e.preventDefault(); keys[key] = true; });
-  el.addEventListener('pointerup', () => { keys[key] = false; });
-  el.addEventListener('pointerleave', () => { keys[key] = false; });
+  const down = e => { e.preventDefault(); keys[key] = true; };
+  const up = () => { keys[key] = false; };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+  el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
 }
 bindTouch('btn-left', 'a');
 bindTouch('btn-right', 'd');
 bindTouch('btn-gas', 'w');
 bindTouch('btn-brake', 's');
-document.getElementById('btn-nitro').addEventListener('pointerdown', e => {
+const nitroBtn = document.getElementById('btn-nitro');
+nitroBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   activateNitro();
 });
+nitroBtn.addEventListener('contextmenu', e => e.preventDefault());
 
 function activateNitro() {
   if (!race.active || race.countdown > 0) return;
@@ -823,6 +927,8 @@ function activateNitro() {
 
 function startRace() {
   audio.init();
+  stopCountdown();
+  clearKeys();
   const veh = getCurrentVehicle();
   race.active = true;
   race.countdown = 3;
@@ -874,12 +980,12 @@ function startRace() {
   audio.startEDM(() => computePlayerPosition());
 
   let cd = 3;
-  const cdIv = setInterval(() => {
+  race.countdown = cd;
+  countdownTimer = setInterval(() => {
+    if (!race.active) { stopCountdown(); return; }
     cd--;
-    race.countdown = cd;
-    if (cd <= 0) {
-      clearInterval(cdIv);
-    }
+    race.countdown = Math.max(0, cd);
+    if (cd <= 0) stopCountdown();
   }, 750);
 }
 
@@ -895,6 +1001,8 @@ function computePlayerPosition() {
 function finishRace(won = true) {
   if (!race.active) return;
   race.active = false;
+  stopCountdown();
+  clearKeys();
   audio.stopEDM();
   audio.updateEngine(0, 50, false, false, false);
   document.getElementById('race-hud').classList.add('hidden');
@@ -917,6 +1025,7 @@ function finishRace(won = true) {
   if (won && state.selectedMode === 'career' && state.careerStage < 50) {
     state.careerStage++;
   }
+  saveState();
 
   if (won) {
     audio.playCheer();
@@ -1031,13 +1140,17 @@ function update(dt) {
       }
 
       // Collision & Near-Miss check
+      if (r.hitCooldown > 0) r.hitCooldown = Math.max(0, r.hitCooldown - dt);
       const dz = Math.abs(r.z - race.z);
       const dx = Math.abs(r.x - race.x);
-      if (race.airY < 1.2 && dz < 6.5 && dx < 0.24) {
-        // Impact
+      if (r.hitCooldown <= 0 && race.airY < 1.2 && dz < 6.5 && dx < 0.24) {
+        // Impact (with cooldown so one crash doesn't drain speed/damage every frame)
+        r.hitCooldown = 0.9;
         race.speed *= 0.68;
         race.damage = Math.min(100, race.damage + 12);
-        race.x += (race.x >= r.x ? 0.18 : -0.18);
+        const pushDir = race.x >= r.x ? 1 : -1;
+        race.x = Math.max(-0.95, Math.min(0.95, race.x + pushDir * 0.26));
+        r.x = Math.max(-0.82, Math.min(0.82, r.x - pushDir * 0.10));
         audio.playCrash();
         triggerCommentary('crash');
       } else if (!r.nearMissed && dz < 8 && dx >= 0.24 && dx < 0.42 && race.speed > 130) {
@@ -1520,6 +1633,7 @@ function renderModes() {
       audio.uiClick(true);
       state.selectedMode = m.id;
       renderModes();
+      saveState();
     };
     grid.appendChild(div);
   }
@@ -1531,9 +1645,9 @@ function renderGarage() {
   pWrap.innerHTML = '';
   PAINTS.forEach(c => {
     const b = document.createElement('button');
-    b.className = 'swatch';
+    b.className = 'swatch' + (state.paint === c ? ' selected' : '');
     b.style.background = c;
-    b.onclick = () => { audio.uiClick(); state.paint = c; };
+    b.onclick = () => { audio.uiClick(); state.paint = c; saveState(); renderGarage(); };
     pWrap.appendChild(b);
   });
 
@@ -1541,9 +1655,9 @@ function renderGarage() {
   nWrap.innerHTML = '';
   NEONS.forEach(c => {
     const b = document.createElement('button');
-    b.className = 'swatch';
+    b.className = 'swatch' + (state.neon === c ? ' selected' : '');
     b.style.background = c;
-    b.onclick = () => { audio.uiClick(); state.neon = c; };
+    b.onclick = () => { audio.uiClick(); state.neon = c; saveState(); renderGarage(); };
     nWrap.appendChild(b);
   });
 
@@ -1552,6 +1666,7 @@ function renderGarage() {
   VEHICLES.forEach(v => {
     const owned = state.owned.includes(v.id);
     const selected = state.selectedVeh === v.id;
+    const locked = !owned && state.level < v.unlockLvl;
     const card = document.createElement('div');
     card.className = 'item-card' + (selected ? ' selected' : '');
     card.innerHTML = `
@@ -1564,8 +1679,8 @@ function renderGarage() {
       <div class="stat-row"><span>ACCEL</span><div class="stat-bar"><div style="width:${v.accel}%"></div></div></div>
       <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><div style="width:${v.handling}%"></div></div></div>
       <div class="stat-row"><span>NITRO</span><div class="stat-bar"><div style="width:${v.nitro}%"></div></div></div>
-      <button class="btn-race ${owned ? (selected ? 'btn-gold' : 'btn-dark') : 'btn-crimson'}" style="width:100%; margin-top:10px; padding:7px; font-size:11px;">
-        ${owned ? (selected ? 'EQUIPPED ✓' : 'SELECT') : `UNLOCK (${v.price.toLocaleString()} 🪙)`}
+      <button class="btn-race ${owned ? (selected ? 'btn-gold' : 'btn-dark') : (locked ? 'btn-dark' : 'btn-crimson')}" style="width:100%; margin-top:10px; padding:7px; font-size:11px;">
+        ${owned ? (selected ? 'EQUIPPED ✓' : 'SELECT') : (locked ? `🔒 REACH LEVEL ${v.unlockLvl}` : `UNLOCK (${v.price.toLocaleString()} 🪙)`)}
       </button>
     `;
     card.onclick = () => {
@@ -1573,6 +1688,8 @@ function renderGarage() {
       if (owned) {
         state.selectedVeh = v.id;
         state.paint = v.color;
+      } else if (state.level < v.unlockLvl) {
+        return;
       } else if (state.coins >= v.price) {
         state.coins -= v.price;
         state.owned.push(v.id);
@@ -1580,6 +1697,7 @@ function renderGarage() {
         state.paint = v.color;
         audio.playCheer();
       }
+      saveState();
       syncTopUI();
       renderGarage();
     };
@@ -1607,6 +1725,7 @@ function renderTracks() {
       state.selectedTrack = t.id;
       syncTopUI();
       renderTracks();
+      saveState();
     };
     list.appendChild(card);
   });
@@ -1626,6 +1745,7 @@ const loadIv = setInterval(() => {
 }, 90);
 
 function enterShowroom() {
+  if (document.getElementById('loading-screen').classList.contains('hidden')) return;
   audio.init();
   audio.uiClick(true);
   document.getElementById('loading-screen').classList.add('hidden');
@@ -1645,6 +1765,8 @@ document.getElementById('btn-settings').onclick = () => { audio.uiClick(); docum
 document.getElementById('btn-close-settings').onclick = () => { audio.uiClick(); document.getElementById('settings-modal').classList.add('hidden'); };
 document.getElementById('btn-quit-race').onclick = () => {
   race.active = false;
+  stopCountdown();
+  clearKeys();
   audio.stopEDM();
   audio.updateEngine(0, 50, false, false, false);
   document.getElementById('race-hud').classList.add('hidden');
@@ -1656,18 +1778,38 @@ document.getElementById('btn-continue').onclick = () => {
   document.getElementById('main-menu').classList.remove('hidden');
 };
 
-document.getElementById('btn-daily').onclick = (e) => {
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function syncDailyButton() {
+  const btn = document.getElementById('btn-daily');
+  if (!btn) return;
+  if (state.lastDaily === todayKey()) {
+    btn.textContent = '✓ +1,000 CLAIMED TODAY';
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+  } else {
+    btn.textContent = '🎁 DAILY BONUS';
+    btn.disabled = false;
+    btn.style.opacity = '';
+  }
+}
+document.getElementById('btn-daily').onclick = () => {
+  if (state.lastDaily === todayKey()) return;
   audio.playCheer();
   state.coins += 1000;
+  state.lastDaily = todayKey();
   syncTopUI();
-  e.target.textContent = '✓ +1,000 CLAIMED';
-  e.target.disabled = true;
+  syncDailyButton();
+  saveState();
 };
 
 document.getElementById('btn-lang').onclick = (e) => {
   audio.uiClick();
   state.lang = state.lang === 'HI' ? 'EN' : 'HI';
   e.target.textContent = `🎙️ COMMENTARY: ${state.lang === 'HI' ? 'HINDI' : 'ENGLISH'}`;
+  saveState();
 };
 
 // Garage Part Upgrades
@@ -1677,14 +1819,17 @@ const EXHAUSTS = ['V12 ROAR', 'TITANIUM', 'TURBO POP'];
 document.getElementById('btn-upg-rims').onclick = (e) => {
   audio.uiClick(); state.rimIdx = (state.rimIdx + 1) % RIMS.length;
   e.target.textContent = `RIMS: ${RIMS[state.rimIdx]}`;
+  saveState();
 };
 document.getElementById('btn-upg-spoiler').onclick = (e) => {
   audio.uiClick(); state.spoilerIdx = (state.spoilerIdx + 1) % SPOILERS.length;
   e.target.textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
+  saveState();
 };
 document.getElementById('btn-upg-exhaust').onclick = (e) => {
   audio.uiClick(true); state.exhaustIdx = (state.exhaustIdx + 1) % EXHAUSTS.length;
   e.target.textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
+  saveState();
 };
 document.getElementById('btn-upg-tune').onclick = (e) => {
   if (state.coins >= 500 && state.tuneLevel < 5) {
@@ -1693,6 +1838,7 @@ document.getElementById('btn-upg-tune').onclick = (e) => {
     audio.playCheer();
     syncTopUI();
     e.target.textContent = state.tuneLevel >= 5 ? '⚡ MAX TUNE (LVL 5)' : `⚡ TUNE +1 (LVL ${state.tuneLevel})`;
+    saveState();
   }
 };
 
@@ -1701,15 +1847,94 @@ document.getElementById('vol-slider').oninput = (e) => {
   state.volume = Number(e.target.value) / 100;
   document.getElementById('vol-label').textContent = `${e.target.value}%`;
   audio.setVolume(state.volume);
+  saveState();
 };
 document.getElementById('btn-mute-toggle').onclick = (e) => {
   state.muted = !state.muted;
   audio.setVolume(state.volume);
   e.target.textContent = state.muted ? '🔇 SOUND: MUTED' : '🔊 SOUND: ON';
+  saveState();
 };
 document.getElementById('btn-test-voice').onclick = () => triggerCommentary('overtake', true);
+document.getElementById('btn-reset-save').onclick = () => {
+  if (!window.confirm('Reset all progress (coins, cars, level, settings)?')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  window.location.reload();
+};
+
+// Apply saved progress/settings to the UI on boot
+(function applySavedUI() {
+  document.getElementById('btn-lang').textContent = `🎙️ COMMENTARY: ${state.lang === 'HI' ? 'HINDI' : 'ENGLISH'}`;
+  const volPct = Math.round(state.volume * 100);
+  document.getElementById('vol-slider').value = volPct;
+  document.getElementById('vol-label').textContent = `${volPct}%`;
+  document.getElementById('btn-mute-toggle').textContent = state.muted ? '🔇 SOUND: MUTED' : '🔊 SOUND: ON';
+  document.getElementById('btn-upg-rims').textContent = `RIMS: ${RIMS[state.rimIdx]}`;
+  document.getElementById('btn-upg-spoiler').textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
+  document.getElementById('btn-upg-exhaust').textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
+  document.getElementById('btn-upg-tune').textContent = state.tuneLevel >= 5 ? '⚡ MAX TUNE (LVL 5)' : `⚡ TUNE +1 (LVL ${state.tuneLevel})`;
+  syncDailyButton();
+})();
 
 requestAnimationFrame(mainLoop);
+</script>
+
+<!-- ===== PWA: service worker, install button, screen wake lock ===== -->
+<script>
+(function () {
+  'use strict';
+  const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || isNative;
+  if (isStandalone) document.documentElement.classList.add('pwa-standalone');
+
+  // Service worker: offline support + fast loading (browser/PWA only; not needed inside the Capacitor APK)
+  if ('serviceWorker' in navigator && !isNative && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+        console.warn('RAFTAAR SW registration failed:', err);
+      });
+    });
+  }
+
+  // Custom "INSTALL APP" button when the browser offers installation
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('pwa-install-btn');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.classList.add('show');
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (e) {}
+      deferredPrompt = null;
+      installBtn.classList.remove('show');
+    });
+  }
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    if (installBtn) installBtn.classList.remove('show');
+    document.documentElement.classList.add('pwa-standalone');
+  });
+
+  // Keep the screen awake while racing (Screen Wake Lock API)
+  let wakeLock = null;
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', function () { wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', acquireWakeLock, { passive: true });
+  document.addEventListener('keydown', acquireWakeLock);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') acquireWakeLock();
+  });
+})();
 </script>
 </body>
 </html>

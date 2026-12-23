@@ -1,0 +1,9 @@
+{
+  "appId": "com.ashutosh.raftaar",
+  "appName": "Raftaar Racing",
+  "webDir": "www",
+  "backgroundColor": "#07090e",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "raftaar-racing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RAFTAAR: Jahan Rukna Mana Hai - 3D arcade racing game (PWA + Android APK wrapper)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs",
+    "android:init": "npm run prepare-web && npx cap add android && node scripts/configure-android.mjs",
+    "android:sync": "npm run prepare-web && npx cap sync android && node scripts/configure-android.mjs",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.3",
+    "@capacitor/core": "^8.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.3"
+  }
+}
