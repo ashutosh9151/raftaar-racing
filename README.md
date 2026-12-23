@@ -21,6 +21,7 @@ Pehle game sirf browser me chalta tha. Ab isme **PWA (Progressive Web App)** aur
 - ✅ **App icons** — 192px, 512px, maskable, Apple touch icon, favicon (sab custom RAFTAAR icons)
 - ✅ **`index.html` updated** — PWA tags, **"⬇️ INSTALL APP"** button, screen wake lock, notch/safe-area padding
 - ✅ **Game fixes** — progress auto-save (localStorage), daily bonus sirf din me ek baar, level se pehle vehicle unlock nahi hoga, collision par speed/damage ek-ek frame me drain nahi hote, touch controls reliable (pointer cancel/window blur handled), settings me **RESET ALL PROGRESS** button
+- ✅ **Naya Mobile UI (v3)** — bade-bade emoji icons ki jagah compact **inline SVG icons**; home screen par hero vehicle stats, **Daily Goals** card (claim karke coins pao), **Rival Challenge (VS)** card, 6 compact mode buttons, Garage me 2-column customizer + stat bars wale vehicle cards, Circuits me track-shape preview map, race HUD me top-left **circular minimap**, top-center speed + gear + distance + timer, rivals ke upar **1st / 2nd / 3rd** position tags, bottom par compact steer + nitro + DRIFT/GAS pedals, result screen par **RACE AGAIN** button aur ready goals chips
 - ✅ **Android (Capacitor 8) setup** — `capacitor.config.json`, `package.json`, `scripts/prepare-web.mjs`, `scripts/configure-android.mjs` (landscape lock + fullscreen + keep screen on)
 - ✅ **Ready-made native icons + splash** — `native/android/res/` me launcher icons, Android 8+ adaptive icons (foreground + background) aur sab density ke splash screens pehle se bane hue hain; `configure-android.mjs` inhe Android project me copy karta hai (koi extra image tool ya `sharp` nahi chahiye)
 - ✅ **GitHub Actions workflow** — `.github/workflows/build-android.yml` — GitHub par hi automatically **APK build** ho jayega, PC ki zaroorat nahi
@@ -187,7 +188,7 @@ npx cap open android
 | Accelerate (Gas) | `W` / `↑` | **GAS** button |
 | Brake / Drift | `S` / `↓` | **BRAKE / DRIFT** button |
 | Steer Left / Right | `A` / `D` / `←` / `→` | **◀ / ▶** buttons |
-| Ignite Nitro | `Space` | **IGNITE NITRO 🔥** |
+| Ignite Nitro | `Space` | **IGNITE NITRO** |
 | Rotate Showroom | Click & Drag | Touch & Drag |
 
 ---
@@ -199,6 +200,9 @@ npx cap open android
 - **16 Vehicles:** 12 supercars + 4 superbikes, paint, neon underglow, rims, spoiler, exhaust, 5-tier tuning; vehicle apne level par hi unlock hoga
 - **6 Circuits:** Mumbai Coastal Road, Delhi Neon Night, Ladakh Snow Mountain, Jaipur Desert Sunset, Tokyo Neon City, Dubai Highway
 - **6 Game Modes:** Career (50 stages), Quick Race, Police Chase, Bike vs Car, Time Trial, Daily Challenge
+- **Daily Goals (naya):** har din 4 tasks — race finish karo, race jeeto, 5 baar Nitro use karo, 280 KM/H chhuo; reward coins home screen se claim karo (din badalne par auto reset)
+- **8 Rival Racers (naya):** har track/mode ke liye ek rival (naam, gaadi, stats aur taunt) — home ke VS card se rival challenge modal kholo aur seedha race shuru karo
+- **Track Minimap + Position Tags (naya):** race me top-left circular minimap har circuit ka asli shape dikhata hai, aur opponents ke upar unki live position (1st / 2nd / 3rd) dikhti hai
 - **Auto-save:** coins, XP, level, career stage, owned vehicles, paint, neon, upgrades, volume/mute, language — sab localStorage me save
 - **Offline:** PWA ek baar load hone ke baad internet ke bina chalti hai
 

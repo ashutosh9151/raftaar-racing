@@ -17,282 +17,639 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 <style>
   :root {
+    --bg: #05070c;
     --obsidian: #07090e;
-    --panel: rgba(12, 16, 26, 0.86);
-    --gold: #ffae00;
-    --crimson: #ff1e38;
-    --xenon: #00d4ff;
+    --panel: rgba(10, 14, 24, 0.88);
+    --gold: #ffb400;
+    --gold-2: #ff7a1a;
+    --crimson: #ff2a45;
+    --crimson-2: #c4001d;
+    --xenon: #22d3ee;
     --nitro: #00f0ff;
-    --text: #f3f6fc;
-    --muted: #93a1bd;
+    --green: #34d399;
+    --text: #f4f7ff;
+    --muted: #8e9ab5;
+    --line: rgba(255, 255, 255, 0.10);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: var(--obsidian); color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px; line-height: 1.25;
+    overscroll-behavior: none; -webkit-touch-callout: none;
   }
-  .font-display {
-    font-family: "Arial Black", Impact, "Segoe UI", sans-serif;
-    letter-spacing: 0.06em; text-transform: uppercase;
-  }
-  canvas#game-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
-  }
-  .glass {
-    background: var(--panel);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 174, 0, 0.25);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-  }
-  .glass-crimson {
-    background: rgba(24, 10, 16, 0.88);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 30, 56, 0.4);
-    box-shadow: 0 12px 32px rgba(255, 30, 56, 0.18);
-  }
-  .btn-race {
-    cursor: pointer; border: none; outline: none;
-    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-  .btn-race:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  .btn-race:active { transform: scale(0.96); }
-  .btn-gold {
-    background: linear-gradient(135deg, #ffae00, #ff6a00);
-    color: #090b10; font-weight: 900;
-    box-shadow: 0 6px 24px rgba(255, 174, 0, 0.4);
-  }
-  .btn-crimson {
-    background: linear-gradient(135deg, #ff1e38, #b8001f);
-    color: #fff; font-weight: 900;
-    box-shadow: 0 6px 24px rgba(255, 30, 56, 0.4);
-  }
-  .btn-dark {
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff; border: 1px solid rgba(255, 255, 255, 0.18);
-  }
+  .font-display { font-family: "Arial Black", Impact, "Segoe UI", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+  canvas#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
+  button { font-family: inherit; }
   .hidden { display: none !important; }
-  .overlay {
-    position: fixed; inset: 0; z-index: 20;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 16px; pointer-events: none;
-  }
   .pointer-auto { pointer-events: auto; }
 
-  /* Loading Screen */
+  /* ===== Icons (inline SVG sprite, always scales with font-size) ===== */
+  .ico {
+    width: 1.15em; height: 1.15em; flex: none; display: inline-block;
+    vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+  }
+
+  /* ===== Glass + buttons ===== */
+  .glass {
+    background: linear-gradient(180deg, rgba(18, 24, 40, 0.88), rgba(8, 11, 19, 0.92));
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .glass-crimson {
+    background: linear-gradient(180deg, rgba(30, 12, 20, 0.9), rgba(12, 8, 12, 0.92));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 42, 69, 0.35); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+  .btn {
+    cursor: pointer; border: 1px solid transparent; outline: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    line-height: 1; color: var(--text); background: rgba(255, 255, 255, 0.08);
+    letter-spacing: 0.02em; white-space: nowrap; touch-action: manipulation;
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn-gold { background: linear-gradient(135deg, #ffc233, #ff7a1a); color: #160d02; border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 5px 18px rgba(255, 150, 0, 0.32); font-weight: 900; }
+  .btn-crimson { background: linear-gradient(135deg, #ff3b55, #c4001d); color: #fff; border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 5px 18px rgba(255, 30, 56, 0.32); font-weight: 900; }
+  .btn-dark { background: rgba(255, 255, 255, 0.07); color: #eef3ff; border-color: var(--line); }
+  .btn-danger { background: rgba(255, 42, 69, 0.14); color: #ff8093; border-color: rgba(255, 42, 69, 0.4); }
+  .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 8px; }
+  .btn-lg { padding: 11px 22px; font-size: 14px; border-radius: 12px; }
+  .btn-block { width: 100%; }
+  .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 9px; flex: none; font-size: 15px; }
+
+  /* ===== Loading screen ===== */
   #loading-screen {
     position: fixed; inset: 0; z-index: 50;
     background: radial-gradient(circle at 50% 40%, #191e30 0%, #07090e 75%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
+    padding: 20px; text-align: center;
   }
+  .boot-tag { font-size: 11px; letter-spacing: 0.32em; color: var(--gold); font-weight: 800; }
   .logo-glow {
-    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-size: clamp(2.6rem, 7vw, 5rem);
     background: linear-gradient(180deg, #ffffff 15%, #ffae00 65%, #ff1e38 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 0 24px rgba(255, 174, 0, 0.45));
+    margin-top: 2px;
   }
+  .boot-sub { font-size: 13px; letter-spacing: 0.22em; color: #d4dcef; margin-top: 2px; font-weight: 700; }
   .bar-wrap {
-    width: min(440px, 88vw); height: 10px; background: rgba(255,255,255,0.1);
-    border-radius: 999px; overflow: hidden; margin: 18px 0 10px;
+    width: min(420px, 86vw); height: 8px; background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px; overflow: hidden; margin: 16px 0 9px;
     border: 1px solid rgba(255, 174, 0, 0.35);
   }
-  .bar-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, #ff1e38, #ffae00, #00d4ff);
-    transition: width 0.1s linear;
-  }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff1e38, #ffae00, #00d4ff); transition: width 0.1s linear; }
+  #loading-status { font-size: 12px; color: var(--gold); font-weight: 700; }
+  #btn-ignite { margin-top: 20px; padding: 12px 28px; font-size: 15px; }
 
-  /* Main Menu */
-  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .stat-pill {
-    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-    display: inline-flex; align-items: center; gap: 6px;
+  /* ===== Main menu overlay ===== */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    padding: 12px; pointer-events: none;
   }
-  .menu-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px; width: min(860px, 100%); margin: 0 auto;
-  }
-  .mode-card {
-    padding: 12px 14px; border-radius: 14px; text-align: left; cursor: pointer;
-    transition: all 0.15s ease; border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(14, 19, 31, 0.85);
-  }
-  .mode-card.active {
-    border-color: var(--gold);
-    background: linear-gradient(135deg, rgba(255,174,0,0.22), rgba(255,30,56,0.18));
-    box-shadow: 0 0 20px rgba(255,174,0,0.25);
-  }
-
-  /* Modals */
-  .modal-backdrop {
-    position: fixed; inset: 0; z-index: 35;
-    background: rgba(4, 6, 12, 0.82); backdrop-filter: blur(8px);
-    display: flex; align-items: center; justify-content: center; padding: 14px;
-  }
-  .modal-box {
-    width: min(940px, 96vw); max-height: 88vh; overflow-y: auto;
-    border-radius: 20px; padding: 20px;
-  }
-  .grid-cards {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px;
-  }
-  .item-card {
-    padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: 0.15s;
-  }
-  .item-card:hover { border-color: rgba(255,174,0,0.5); }
-  .item-card.selected { border-color: var(--gold); background: rgba(255,174,0,0.14); }
-  .stat-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; margin-top: 5px; }
-  .stat-bar { width: 62%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; }
-  .stat-bar > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--crimson)); }
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
-  }
-
-  /* Race HUD */
-  #race-hud {
-    position: fixed; inset: 0; z-index: 25; pointer-events: none;
-    display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
-  }
-  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .speedo-box { padding: 12px 18px; border-radius: 18px; min-width: 175px; }
-  .speed-num {
-    font-size: clamp(2.2rem, 5vw, 3.3rem); line-height: 1;
-    color: #fff; text-shadow: 0 0 18px rgba(0, 212, 255, 0.65);
-  }
-  .nitro-wrap {
-    width: 150px; height: 12px; background: rgba(0,0,0,0.7);
-    border-radius: 999px; overflow: hidden; border: 1px solid rgba(0, 240, 255, 0.45);
-    margin: 6px 0;
-  }
-  .nitro-fill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #0077ff, #00f0ff, #ffffff);
-    box-shadow: 0 0 14px #00f0ff;
-    transition: width 0.08s linear;
-  }
-  .nitro-full { animation: pulseNitro 0.6s infinite alternate; }
-  @keyframes pulseNitro {
-    from { box-shadow: 0 0 8px #00f0ff; }
-    to { box-shadow: 0 0 24px #00f0ff, 0 0 36px #0088ff; }
-  }
-  #commentary-banner {
-    position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
-    z-index: 28; padding: 8px 20px; border-radius: 999px;
-    font-weight: 800; font-size: clamp(13px, 2.2vw, 16px);
-    color: #ffdf70; text-align: center; max-width: 90vw;
-    border: 1px solid rgba(255, 174, 0, 0.5);
-    background: rgba(10, 13, 22, 0.9);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.7);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-  .touch-controls {
-    display: flex; justify-content: space-between; align-items: flex-end; width: 100%;
-  }
-  .touch-btn {
-    pointer-events: auto; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(12, 16, 28, 0.72); color: #fff; font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
-    backdrop-filter: blur(8px); cursor: pointer;
-  }
-  .touch-btn:active { transform: scale(0.92); background: rgba(255, 174, 0, 0.45); }
-  .shake { animation: screenShake 0.14s infinite; }
-  @keyframes screenShake {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(-3px, 2px); }
-    50% { transform: translate(3px, -2px); }
-    75% { transform: translate(-2px, -2px); }
-    100% { transform: translate(2px, 2px); }
-  }
-  /* ===== PWA / Mobile App additions ===== */
-  html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
-  canvas#game-canvas { touch-action: none; }
-  .touch-btn { touch-action: none; -webkit-touch-callout: none; }
-  .btn-race { touch-action: manipulation; }
-  .swatch.selected { box-shadow: 0 0 0 3px #07090e, 0 0 0 5px var(--gold); transform: scale(1.08); }
-  #pwa-install-btn { display: none; align-items: center; gap: 6px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .brand-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 10px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--gold), var(--crimson)); color: #160a02; font-size: 13px; }
+  .brand-word { font-size: 13px; color: var(--gold); letter-spacing: 0.08em; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+  .level-pill { gap: 8px; padding: 0 10px 0 6px; }
+  .lvl-badge { font-size: 9.5px; background: rgba(255, 180, 0, 0.14); color: var(--gold); border: 1px solid rgba(255, 180, 0, 0.35); border-radius: 7px; padding: 3px 6px; letter-spacing: 0.04em; }
+  .lvl-badge b { font-size: 12px; }
+  .xp-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .xp-bar { width: 68px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .xp-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--crimson)); border-radius: 99px; transition: width 0.25s ease; }
+  .xp-text { font-size: 9px; color: var(--muted); font-weight: 700; line-height: 1; }
+  .coin-pill { color: var(--gold); }
+  .coin-pill .ico { color: #ffc233; }
+  .top-right .btn { height: 32px; padding: 0 10px; border-radius: 10px; font-size: 11px; }
+  #pwa-install-btn { display: none; }
   #pwa-install-btn.show { display: inline-flex; }
   html.pwa-standalone #pwa-install-btn { display: none !important; }
+
+  /* ===== Home: hero + goals/rival side panels ===== */
+  .home-main {
+    width: min(1040px, 100%); margin: auto; display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.55fr) minmax(0, 1fr);
+    gap: 10px; align-items: stretch;
+  }
+  .home-spacer { min-width: 0; }
+  .home-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+  .eyebrow .ico { font-size: 11px; }
+
+  .hero-panel { padding: 11px 12px 10px 13px; border-radius: 14px; position: relative; overflow: hidden; }
+  .hero-panel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--gold), var(--crimson)); }
+  .hero-name { font-size: clamp(17px, 1.4vw + 1.5vh, 25px); line-height: 1.05; margin: 3px 0 4px; color: #fff; background: linear-gradient(180deg, #ffffff, #ffd27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-track { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-bottom: 8px; min-width: 0; }
+  .hero-track .ico { color: var(--xenon); font-size: 12px; }
+  .hero-track strong { color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-stats { display: flex; flex-direction: column; gap: 5px; }
+  .hstat { display: grid; grid-template-columns: 52px minmax(0, 1fr) 22px; align-items: center; gap: 6px; font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; }
+  .hstat-bar { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .hstat-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--crimson)); }
+  .hstat b { color: #fff; text-align: right; font-size: 10px; }
+  .hero-hint { display: flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--muted); margin-top: 8px; }
+  .hero-hint .ico { font-size: 11px; color: var(--gold); }
+
+  .goals-card { padding: 10px 11px; border-radius: 14px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .card-title { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 900; letter-spacing: 0.13em; color: var(--gold); }
+  .card-title .ico { font-size: 12px; }
+  .card-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px; white-space: nowrap; }
+  .goals-list { display: flex; flex-direction: column; gap: 6px; }
+  .goal-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .goal-ico { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); color: var(--xenon); font-size: 12px; flex: none; }
+  .goal-main { flex: 1 1 auto; min-width: 0; }
+  .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 10.5px; font-weight: 700; }
+  .goal-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .goal-count { color: var(--muted); font-size: 9px; font-weight: 800; white-space: nowrap; }
+  .goal-bar { height: 4px; margin-top: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+  .goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--xenon), var(--gold)); transition: width 0.3s ease; }
+  .goal-row.done .goal-ico { color: var(--gold); background: rgba(255, 180, 0, 0.14); border-color: rgba(255, 180, 0, 0.4); }
+  .goal-row.done .goal-bar i { background: linear-gradient(90deg, var(--gold), #ff5a2a); }
+  .goal-row.claimed { opacity: 0.55; }
+  .goal-reward { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 9px; font-weight: 800; color: var(--gold); flex: none; min-width: 40px; }
+  .goal-claim { flex: none; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.3); background: linear-gradient(135deg, #ffc233, #ff7a1a); color: #1a0e02; font-weight: 900; font-size: 9px; padding: 4px 6px; border-radius: 7px; display: inline-flex; align-items: center; gap: 2px; animation: pulseClaim 0.9s infinite alternate; }
+  .goal-claim .ico { font-size: 10px; }
+  @keyframes pulseClaim { from { box-shadow: 0 0 0 rgba(255, 170, 0, 0); } to { box-shadow: 0 0 12px rgba(255, 170, 0, 0.65); } }
+  .goal-claimed { flex: none; color: var(--green); font-size: 13px; min-width: 40px; display: inline-flex; justify-content: flex-end; }
+
+  .rival-card {
+    cursor: pointer; text-align: left; padding: 8px 10px; border-radius: 12px; color: var(--text);
+    border: 1px solid var(--line); font-family: inherit;
+    background: linear-gradient(120deg, rgba(255, 180, 0, 0.13), rgba(120, 40, 255, 0.13) 55%, rgba(0, 212, 255, 0.1));
+    display: flex; flex-direction: column; gap: 6px; width: 100%;
+  }
+  .rival-card:active { transform: scale(0.985); }
+  .rival-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .vs-badge { font-size: 9.5px; background: linear-gradient(135deg, var(--gold), var(--crimson)); color: #160a02; border-radius: 6px; padding: 2px 6px; }
+  .rival-body { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .rival-avatar { width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px; color: #0a0f1c; flex: none; }
+  .rival-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .rival-info b { font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rival-info span { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rival-cta { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; font-size: 13px; color: var(--gold); background: rgba(255, 180, 0, 0.12); border: 1px solid rgba(255, 180, 0, 0.3); flex: none; }
+
+  /* ===== Home bottom: modes + actions ===== */
+  .home-bottom { display: flex; flex-direction: column; gap: 8px; width: min(1040px, 100%); margin: 0 auto; }
+  .menu-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .mode-card {
+    cursor: pointer; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 7px;
+    padding: 6px 8px; border-radius: 11px; color: var(--text); min-width: 0;
+    background: rgba(12, 17, 29, 0.84); border: 1px solid var(--line);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+  }
+  .mode-card:active { transform: scale(0.97); }
+  .mode-ico { width: 25px; height: 25px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.07); color: #b9c6e0; font-size: 13px; flex: none; }
+  .mode-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mode-copy b { font-size: 10.5px; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mode-copy small { font-size: 8.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .mode-card.active { border-color: rgba(255, 180, 0, 0.75); background: linear-gradient(135deg, rgba(255, 180, 0, 0.2), rgba(255, 42, 69, 0.16)); box-shadow: 0 0 18px rgba(255, 170, 0, 0.18); }
+  .mode-card.active .mode-ico { color: var(--gold); background: rgba(255, 180, 0, 0.16); }
+  .mode-card.active .mode-copy b { color: var(--gold); }
+  .home-actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-action { padding: 6px 12px; gap: 8px; font-size: 11px; min-width: 0; }
+  .btn-action .ico { font-size: 17px; color: var(--gold); }
+  .btn-action span { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.05; font-weight: 900; letter-spacing: 0.04em; }
+  .btn-action small { font-size: 8px; color: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
+  .btn-race-now { flex: 0 1 250px; padding: 9px 20px; font-size: 15px; border-radius: 12px; gap: 8px; animation: pulseCta 2.2s ease-in-out infinite; }
+  .btn-race-now .ico { font-size: 15px; }
+  @keyframes pulseCta {
+    0%, 100% { box-shadow: 0 5px 18px rgba(255, 30, 56, 0.32); }
+    50% { box-shadow: 0 5px 26px rgba(255, 70, 70, 0.62); }
+  }
+
+  /* ===== Modals ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 35; background: rgba(3, 5, 10, 0.82);
+    backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-box {
+    width: min(960px, 96vw); max-height: 90vh; overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 16px; padding: 14px 16px;
+  }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .modal-title { font-size: clamp(15px, 1.1vw + 1.5vh, 20px); color: var(--gold); display: flex; align-items: center; gap: 7px; }
+  .modal-title .ico { font-size: 16px; }
+  .modal-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Garage */
+  .garage-layout { display: grid; grid-template-columns: minmax(0, 268px) minmax(0, 1fr); gap: 10px; align-items: start; }
+  .glass-inset { background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .cust-title { display: flex; flex-direction: column; gap: 5px; }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatch { width: 24px; height: 24px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.3); cursor: pointer; padding: 0; transition: transform 0.12s ease; }
+  .swatch.selected { box-shadow: 0 0 0 2px #07090e, 0 0 0 4px var(--gold); transform: scale(1.06); }
+  .cust-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .cust-grid .btn { justify-content: flex-start; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+  .garage-list-wrap { max-height: min(60vh, 520px); overflow-y: auto; padding-right: 2px; }
+  .item-card {
+    padding: 9px; border-radius: 12px; background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line); cursor: pointer; display: flex; flex-direction: column; gap: 7px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .item-card:hover { border-color: rgba(255, 180, 0, 0.45); }
+  .item-card.selected { border-color: var(--gold); background: rgba(255, 180, 0, 0.1); }
+  .veh-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .veh-thumb {
+    width: 34px; height: 34px; border-radius: 9px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--c, #ffb400);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .veh-id { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .veh-id b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .veh-id span { font-size: 8.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
+  .veh-tag { font-size: 7.5px; font-weight: 900; letter-spacing: 0.06em; padding: 2px 5px; border-radius: 5px; background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); flex: none; }
+  .veh-stats { display: flex; flex-direction: column; gap: 4px; }
+  .vstat { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 6px; font-size: 8.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; }
+  .stat-bar { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .stat-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--crimson)); }
+
+  /* Tracks */
+  .track-grid { grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); }
+  .track-thumb { position: relative; height: 88px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.3)); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .track-svg { width: 100%; height: 100%; max-width: 140px; }
+  .track-weather { position: absolute; left: 6px; top: 6px; font-size: 8px; font-weight: 900; letter-spacing: 0.1em; background: rgba(0, 0, 0, 0.55); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
+  .track-name { font-size: 12.5px; }
+  .track-desc { font-size: 10px; color: var(--muted); line-height: 1.3; }
+
+  /* Rival VS modal */
+  .modal-rival { width: min(760px, 96vw); }
+  .vs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); gap: 8px; align-items: stretch; }
+  .vs-fighter { border-radius: 14px; padding: 10px 11px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .vs-fighter.you { background: linear-gradient(160deg, rgba(255, 180, 0, 0.16), rgba(20, 16, 8, 0.6)); border-color: rgba(255, 180, 0, 0.4); }
+  .vs-fighter.rival { background: linear-gradient(160deg, rgba(92, 72, 255, 0.22), rgba(0, 212, 255, 0.1) 70%, rgba(10, 14, 26, 0.6)); border-color: rgba(140, 120, 255, 0.45); }
+  .vs-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .vs-avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #0a0d16; background: linear-gradient(135deg, #ffd15c, #ff8a1f); }
+  .vs-id div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .vs-id b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vs-id span { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .vs-stats { display: flex; flex-direction: column; gap: 6px; }
+  .vs-stat { display: grid; grid-template-columns: 46px minmax(0, 1fr) 22px; align-items: center; gap: 6px; font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; }
+  .vs-stat b { color: #fff; font-size: 10px; text-align: right; }
+  .vs-fighter.you .vs-stat .stat-bar i { background: linear-gradient(90deg, #ffd15c, #ff7a1a); }
+  .vs-fighter.rival .vs-stat .stat-bar i { background: linear-gradient(90deg, #7dd3fc, #818cf8); }
+  .vs-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+  .vs-center .ico { font-size: 30px; color: var(--gold); filter: drop-shadow(0 0 12px rgba(255, 180, 0, 0.45)); }
+  .vs-word { font-size: 24px; color: #fff; background: linear-gradient(180deg, #ffffff, #ffb400); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .vs-track { font-size: 8px; color: var(--muted); font-weight: 800; line-height: 1.3; letter-spacing: 0.04em; }
+  .vs-actions { display: flex; justify-content: center; margin-top: 11px; }
+
+  /* Result */
+  .modal-result { width: min(440px, 94vw); text-align: center; }
+  .result-title { font-size: clamp(24px, 2vw + 2.4vh, 34px); color: var(--gold); margin-top: 3px; text-shadow: 0 0 22px rgba(255, 170, 0, 0.35); }
+  .modal-result .modal-sub { font-size: 12px; color: #d4dcef; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 11px 0 9px; }
+  .res-tile { background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 11px; padding: 8px 6px; }
+  .res-tile span { display: block; font-size: 8.5px; letter-spacing: 0.12em; color: var(--muted); font-weight: 800; }
+  .res-tile b { display: block; font-size: 19px; margin-top: 2px; }
+  .res-tile b.gold { color: var(--gold); }
+  .res-tile b.cyan { color: var(--xenon); }
+  .res-tile b.green { color: var(--green); }
+  .res-goals { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 9px; }
+  .res-goals:empty { display: none; }
+  .res-goal-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; color: #ffe7a8; background: rgba(255, 180, 0, 0.12); border: 1px solid rgba(255, 180, 0, 0.35); padding: 3px 7px; border-radius: 99px; }
+  .res-goal-chip b { color: var(--gold); }
+  #levelup-banner { background: linear-gradient(90deg, #ff2a45, #ffb400); color: #07090e; font-weight: 900; padding: 7px; border-radius: 10px; margin-bottom: 9px; font-size: 12px; letter-spacing: 0.06em; }
+  .result-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+
+  /* Settings */
+  .modal-settings { width: min(400px, 94vw); }
+  .settings-body { display: flex; flex-direction: column; gap: 9px; }
+  .field-label { font-size: 11.5px; font-weight: 700; color: #dfe6f6; display: flex; flex-direction: column; gap: 6px; }
+  input#vol-slider { width: 100%; accent-color: var(--gold); height: 22px; }
+
+  /* ===== Race HUD ===== */
+  #race-hud {
+    position: fixed; inset: 0; z-index: 25; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .hud-cluster { display: flex; align-items: center; gap: 6px; }
+  .hud-left { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .hud-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 10px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #dfe7f7;
+    background: rgba(8, 12, 20, 0.64); border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: none; white-space: nowrap;
+  }
+  .hud-chip .dim { color: var(--muted); font-size: 9px; }
+  .hud-chip b { color: #fff; font-size: 12px; }
+  .hud-chip .ico { color: var(--gold); font-size: 12px; }
+  .minimap-ring {
+    width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex: none;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(0, 0, 0, 0.6);
+    background: rgba(6, 10, 18, 0.72);
+  }
+  #minimap-canvas { width: 100%; height: 100%; display: block; }
+  .speedo-center { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: -2px; }
+  .speedo-line { display: flex; align-items: baseline; gap: 5px; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
+  .speed-num { font-size: clamp(30px, 3vw + 3vh, 48px); line-height: 0.9; color: #fff; letter-spacing: 0.01em; text-shadow: 0 0 18px rgba(34, 211, 238, 0.5), 0 2px 10px rgba(0, 0, 0, 0.8); }
+  .speed-unit { font-size: 10px; font-weight: 900; color: #cfe9ff; letter-spacing: 0.08em; }
+  .gear-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px;
+    border-radius: 6px; background: linear-gradient(135deg, #ffc233, #ff7a1a); color: #1a0e02;
+    font-size: 12px; align-self: center; margin-left: 2px; box-shadow: 0 2px 10px rgba(255, 150, 0, 0.45);
+  }
+  .speedo-meta {
+    display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 99px;
+    background: rgba(8, 12, 20, 0.68); border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 9.5px; font-weight: 800; color: #dbe5f7; letter-spacing: 0.04em;
+  }
+  .speedo-meta b { color: #fff; }
+  .speedo-meta .sep { width: 1px; height: 10px; background: rgba(255, 255, 255, 0.2); }
+  .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 2px; }
+  .dot.gold { background: var(--gold); }
+  .dot.cyan { background: var(--nitro); }
+  .hud-right { align-items: center; }
+  .pos-chip b { color: var(--gold); font-size: 14px; }
+  .dmg-chip b { color: #4ade80; }
+  .hud-icon-btn {
+    pointer-events: auto; cursor: pointer; width: 34px; height: 34px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px;
+    background: rgba(8, 12, 20, 0.7); border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 0;
+  }
+  .hud-icon-btn:active { transform: scale(0.94); background: rgba(255, 42, 69, 0.35); }
+  .mode-chip { align-self: center; padding: 4px 11px; border-radius: 99px; gap: 7px; margin-top: 5px; }
+  .mode-chip #hud-mode-label { color: var(--gold); font-size: 9.5px; letter-spacing: 0.1em; }
+  .mode-chip #hud-mode-sub { font-size: 11px; color: #fff; letter-spacing: 0.05em; }
+
+  #commentary-banner {
+    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    z-index: 28; padding: 6px 13px; border-radius: 99px; font-weight: 800;
+    font-size: clamp(10px, 0.6vw + 0.9vh, 12.5px); color: #ffe08a; text-align: center;
+    max-width: min(40vw, 400px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border: 1px solid rgba(255, 180, 0, 0.42); background: rgba(8, 11, 19, 0.88);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
+  }
+  .touch-controls { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; gap: 8px; }
+  .steer-pad { display: flex; gap: 8px; align-items: center; }
+  .touch-btn {
+    pointer-events: auto; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(10, 14, 24, 0.62);
+    color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; padding: 0;
+    touch-action: none; -webkit-touch-callout: none;
+  }
+  .touch-btn:active { transform: scale(0.93); background: rgba(255, 180, 0, 0.35); }
+  .steer-btn { width: 56px; height: 56px; border-radius: 50%; font-size: 22px; color: #eef4ff; }
+  .steer-btn .ico { width: 22px; height: 22px; }
+  .right-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .nitro-cluster { pointer-events: none; padding: 6px 9px; border-radius: 11px; width: 164px; }
+  .nitro-head { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 900; letter-spacing: 0.12em; color: #8be9ff; margin-bottom: 4px; }
+  .nitro-head span { display: inline-flex; align-items: center; gap: 4px; }
+  .nitro-head .ico { font-size: 11px; }
+  .nitro-head #nitro-pct { color: #fff; letter-spacing: 0.04em; }
+  .nitro-wrap { width: 100%; height: 7px; background: rgba(0, 0, 0, 0.7); border-radius: 99px; overflow: hidden; border: 1px solid rgba(0, 240, 255, 0.4); margin-bottom: 5px; }
+  .nitro-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0077ff, #00f0ff, #fff); box-shadow: 0 0 12px #00f0ff; transition: width 0.08s linear; }
+  .nitro-full { animation: pulseNitro 0.6s infinite alternate; }
+  @keyframes pulseNitro { from { box-shadow: 0 0 8px #00f0ff; } to { box-shadow: 0 0 24px #00f0ff, 0 0 36px #0088ff; } }
+  .nitro-btn { pointer-events: auto; width: 100%; padding: 5px 8px; border-radius: 8px; font-size: 9.5px; font-weight: 900; letter-spacing: 0.1em; gap: 4px; color: #04101c; background: linear-gradient(90deg, #00c2ff, #7df3ff); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 0 14px rgba(0, 220, 255, 0.35); }
+  .nitro-btn .ico { font-size: 11px; }
+  .nitro-btn:active { transform: scale(0.97); }
+  .pedal-pad { display: flex; align-items: flex-end; gap: 8px; }
+  .pedal { flex-direction: column; gap: 2px; font-size: 8px; letter-spacing: 0.08em; }
+  .pedal .ico { width: 18px; height: 18px; }
+  .pedal span { line-height: 1; }
+  .brake-btn { width: 54px; height: 54px; border-radius: 50%; background: rgba(150, 24, 38, 0.5); border-color: rgba(255, 120, 130, 0.4); }
+  .gas-btn { width: 66px; height: 66px; border-radius: 50%; background: rgba(20, 120, 70, 0.52); border-color: rgba(110, 240, 170, 0.45); }
+  .gas-btn .ico { width: 22px; height: 22px; }
+  .shake { animation: screenShake 0.14s infinite; }
+  @keyframes screenShake {
+    0% { transform: translate(0, 0); } 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -2px); } 100% { transform: translate(2px, 2px); }
+  }
+
+  /* ===== Mid-width landscape tuning (568px .. 900px wide) ===== */
+  @media (min-width: 561px) and (max-width: 900px) {
+    .mode-card { padding: 5px 7px; gap: 6px; }
+    .mode-ico { width: 22px; height: 22px; font-size: 12px; }
+    .mode-copy b { font-size: 10px; letter-spacing: 0.02em; }
+    .mode-copy small { font-size: 8px; }
+  }
+  @media (min-width: 561px) and (max-width: 720px) {
+    .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 561px) and (max-width: 720px) and (max-height: 340px) {
+    .menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .mode-copy small { display: none; }
+  }
+
+  /* ===== Compact landscape phones ===== */
+  @media (max-height: 430px) {
+    body { font-size: 12px; }
+    .overlay { padding: 8px 10px; gap: 6px; }
+    .pill, .top-right .btn { height: 28px; font-size: 10.5px; padding: 0 8px; }
+    .brand-chip { padding: 2px 8px 2px 3px; }
+    .brand-mark { width: 21px; height: 21px; font-size: 12px; }
+    .brand-word { font-size: 12px; }
+    .xp-bar { width: 56px; }
+    .home-main { gap: 8px; }
+    .hero-panel { padding: 8px 10px 8px 11px; }
+    .hero-name { font-size: 17px; margin: 2px 0 2px; }
+    .hero-track { margin-bottom: 6px; font-size: 10px; }
+    .hero-stats { gap: 3px; }
+    .hero-hint { margin-top: 5px; font-size: 9px; }
+    .goals-card { padding: 8px 9px; }
+    .card-head { margin-bottom: 5px; }
+    .goals-list { gap: 4px; }
+    .goal-ico { width: 21px; height: 21px; font-size: 11px; }
+    .goal-top { font-size: 10px; }
+    .goal-bar { margin-top: 2px; }
+    .rival-card { padding: 6px 9px; gap: 4px; }
+    .rival-avatar { width: 26px; height: 26px; }
+    .home-bottom { gap: 6px; }
+    .mode-card { padding: 4px 7px; gap: 6px; }
+    .mode-ico { width: 22px; height: 22px; font-size: 12px; }
+    .mode-copy b { font-size: 10px; }
+    .mode-copy small { font-size: 8px; }
+    .btn-action { padding: 5px 10px; }
+    .btn-action .ico { font-size: 15px; }
+    .btn-race-now { padding: 7px 18px; font-size: 13.5px; }
+    .hud-top { gap: 6px; }
+    .minimap-ring { width: 64px; height: 64px; }
+    .steer-btn { width: 50px; height: 50px; }
+    .gas-btn { width: 58px; height: 58px; }
+    .brake-btn { width: 48px; height: 48px; }
+    .nitro-cluster { width: 146px; padding: 5px 8px; }
+    .modal-box { padding: 11px 12px; max-height: 94vh; }
+    .track-thumb { height: 68px; }
+  }
+
+  /* ===== Portrait / narrow screens ===== */
+  @media (max-width: 560px) {
+    .top-bar { gap: 6px; }
+    .top-left, .top-right { gap: 5px; }
+    .home-main { grid-template-columns: 1fr; gap: 8px; width: 100%; margin: auto; }
+    .home-spacer { display: none; }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 4px; }
+    .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mode-card { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 7px; }
+    .mode-ico { width: 22px; height: 22px; font-size: 12px; }
+    .mode-copy b { font-size: 10px; letter-spacing: 0.02em; }
+    .mode-copy small { font-size: 8px; }
+    .home-actions { flex-wrap: nowrap; gap: 6px; }
+    .btn-race-now { flex: 1.35 1 0; padding: 9px 10px; font-size: 13px; gap: 5px; }
+    .btn-action { flex: 1 1 0; padding: 6px; gap: 5px; justify-content: center; }
+    .btn-action .ico { font-size: 14px; }
+    .btn-action small { display: none; }
+    .btn-action span { flex-direction: row; align-items: center; letter-spacing: 0; font-size: 9.5px; }
+    .garage-layout { grid-template-columns: 1fr; }
+    .garage-list-wrap { max-height: none; }
+    .vs-layout { grid-template-columns: 1fr; }
+    .vs-center { flex-direction: row; padding: 2px 0; gap: 8px; }
+    .vs-center .ico { font-size: 22px; }
+    .vs-word { font-size: 20px; }
+    #commentary-banner { bottom: 90px; max-width: 86vw; }
+    .grid-cards { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+  }
+
+  /* ===== Safe areas (notch / gesture bar) ===== */
   @supports (padding: env(safe-area-inset-top)) {
     #loading-screen {
-      padding-top: calc(24px + env(safe-area-inset-top));
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
     #main-menu.overlay {
-      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
     }
     #race-hud {
-      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
     }
-    #commentary-banner { top: calc(96px + env(safe-area-inset-top)); }
     .modal-backdrop {
-      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    }
+  }
+  @media (max-height: 340px) and (orientation: landscape) {
+    .overlay { padding: 6px 8px; gap: 4px; }
+    .top-right .btn, .pill { height: 26px; }
+    .hero-hint { display: none; }
+    .btn-action small { display: none; }
+    .mode-copy small { display: none; }
+    .goals-list { gap: 3px; }
+    .rival-head .eyebrow { font-size: 9px; }
+  }
+  @media (max-height: 430px) and (orientation: landscape) {
+    #main-menu.overlay {
+      padding-top: calc(8px + env(safe-area-inset-top));
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
     }
   }
 </style>
 </head>
 <body>
 
+<!-- ===== Inline SVG icon sprite (sizes follow font-size, never giant emoji) ===== -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 .3c4.2-2.2 7 2 14-.2v9c-7 2.2-9.8-2-14 .2"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 9.5h6M9 12h6M12 9.5v5.7M9.5 15.2h5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="9.5" rx="1.8"/><path d="M12 10.5V20M3.5 7h17v3.5h-17zM12 7c-1.6-3-5-2.6-5-.5 0 1.5 2.5 1.2 5 .5zm0 0c1.6-3 5-2.6 5-.5 0 1.5-2.5 1.2-5 .5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19.5h14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.5 7.5 0 010 11"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 14l1.6-4.2A2 2 0 017.5 8.5h9a2 2 0 011.9 1.3L20 14v4.5h-2.5V17h-11v1.5H4z"/><path d="M7 14.5h.01M17 14.5h.01"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.2"/><circle cx="18" cy="16.5" r="3.2"/><path d="M6 16.5l4-7h5l3 7M10 12.5h6M9.5 7h3"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h5.5L10 21.5l8.5-11.5H13z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5.5a5 5 0 01-10 0zM7 6H4v1.5A2.5 2.5 0 006.5 10M17 6h3v1.5A2.5 2.5 0 0117.5 10M12 14.5V18M8.5 21h7M9.5 18h5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1115 0"/><path d="M12 13.5l4-4.5"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.8-7 9.8-4-2-7-5.2-7-9.8V5.8z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></symbol>
+    <symbol id="i-brake" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 20h14"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.3 9.4l6.1-.8z"/></symbol>
+  </defs>
+</svg>
+
 <canvas id="game-canvas"></canvas>
 
 <!-- 1. LOADING SCREEN -->
 <div id="loading-screen">
-  <div style="font-size:12px; letter-spacing:0.35em; color:var(--gold); font-weight:800;">STUDIO MOTORSPORT EDITION</div>
+  <div class="boot-tag">STUDIO MOTORSPORT EDITION</div>
   <h1 class="font-display logo-glow">RAFTAAR</h1>
-  <div style="font-size:15px; letter-spacing:0.22em; color:#d4dcef; margin-top:4px; font-weight:700;">JAHAN RUKNA MANA HAI</div>
+  <div class="boot-sub">JAHAN RUKNA MANA HAI</div>
   <div class="bar-wrap"><div id="loading-bar" class="bar-fill"></div></div>
-  <div id="loading-status" style="font-size:13px; color:var(--gold); font-weight:700;">
-    RAFTAAR LOADING... TUNING ENGINE... <span id="loading-pct">0%</span> | RPM: <span id="loading-rpm">1,200</span>
-  </div>
-  <button id="btn-ignite" class="btn-race btn-gold font-display hidden" style="margin-top:22px; padding:14px 36px; font-size:17px;">
-    IGNITE ENGINE &amp; ENTER
-  </button>
+  <div id="loading-status">RAFTAAR LOADING... TUNING ENGINE... <span id="loading-pct">0%</span> | RPM: <span id="loading-rpm">1,200</span></div>
+  <button id="btn-ignite" class="btn btn-gold font-display hidden">IGNITE ENGINE &amp; ENTER</button>
 </div>
 
 <!-- 2. MAIN MENU / SHOWROOM -->
 <div id="main-menu" class="overlay hidden">
-  <div class="top-bar pointer-auto">
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <div class="glass stat-pill">
-        <span style="color:var(--gold); font-weight:900;">RAFTAAR</span>
-        <span style="color:var(--muted);">|</span>
-        <span>LVL <strong id="ui-level" style="color:var(--gold);">1</strong></span>
-        <span style="font-size:11px; color:var(--muted);">(<span id="ui-xp">0</span>/500 XP)</span>
+  <header class="top-bar pointer-auto">
+    <div class="top-left">
+      <div class="brand-chip glass">
+        <span class="brand-mark"><svg class="ico"><use href="#i-flag"></use></svg></span>
+        <span class="brand-word font-display">RAFTAAR</span>
       </div>
-      <div class="glass stat-pill">🪙 <span id="ui-coins" style="color:var(--gold);">5,000</span></div>
-      <button id="btn-daily" class="btn-race btn-dark stat-pill">🎁 DAILY BONUS</button>
+      <div class="pill glass level-pill">
+        <span class="lvl-badge font-display">LVL <b id="ui-level">1</b></span>
+        <span class="xp-wrap"><span class="xp-bar"><i id="ui-xp-bar"></i></span><span class="xp-text"><span id="ui-xp">0</span>/500 XP</span></span>
+      </div>
+      <div class="pill glass coin-pill"><svg class="ico"><use href="#i-coin"></use></svg><span id="ui-coins">5,000</span></div>
     </div>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <button id="pwa-install-btn" class="btn-race btn-gold stat-pill" type="button">⬇️ INSTALL APP</button>
-      <button id="btn-lang" class="btn-race btn-dark stat-pill">🎙️ COMMENTARY: HINDI</button>
-      <button id="btn-settings" class="btn-race btn-dark stat-pill">🔊 AUDIO</button>
+    <div class="top-right">
+      <button id="btn-daily" class="btn btn-dark" type="button"><svg class="ico"><use href="#i-gift"></use></svg><span id="btn-daily-label">DAILY BONUS</span></button>
+      <button id="pwa-install-btn" class="btn btn-gold" type="button"><svg class="ico"><use href="#i-download"></use></svg>INSTALL APP</button>
+      <button id="btn-lang" class="btn btn-dark" type="button" title="Toggle commentary language"><svg class="ico"><use href="#i-mic"></use></svg><span id="btn-lang-label">HINDI</span></button>
+      <button id="btn-settings" class="btn btn-dark" type="button" title="Audio settings"><svg class="ico"><use href="#i-sound"></use></svg><span class="btn-label-wide">AUDIO</span></button>
     </div>
+  </header>
+
+  <div class="home-main">
+    <section id="showroom-badge" class="hero-panel glass pointer-auto">
+      <div class="eyebrow" id="menu-veh-type">HYPERCAR CLASS</div>
+      <div class="hero-name font-display" id="menu-veh-name">FALCON GT</div>
+      <div class="hero-track"><svg class="ico"><use href="#i-map"></use></svg><span>Track:</span><strong id="menu-track-name">Mumbai Coastal Road</strong></div>
+      <div class="hero-stats" id="menu-veh-stats"></div>
+      <div class="hero-hint"><svg class="ico"><use href="#i-target"></use></svg>Drag the car to rotate 360°</div>
+    </section>
+
+    <div class="home-spacer" aria-hidden="true"></div>
+
+    <aside class="home-side">
+      <div class="goals-card glass pointer-auto">
+        <div class="card-head">
+          <div class="card-title"><svg class="ico"><use href="#i-target"></use></svg><span>DAILY GOALS</span></div>
+          <span class="card-tag" id="goals-count">0/4 DONE</span>
+        </div>
+        <div id="goals-list" class="goals-list"></div>
+      </div>
+      <button id="rival-card" class="rival-card pointer-auto" type="button" aria-label="Open rival challenge"></button>
+    </aside>
   </div>
 
-  <!-- Center Vehicle Info Badge -->
-  <div style="text-align:center; margin:auto 0;">
-    <div id="showroom-badge" class="glass pointer-auto" style="display:inline-block; padding:10px 22px; border-radius:16px;">
-      <div id="menu-veh-type" style="font-size:11px; letter-spacing:0.25em; color:var(--gold); font-weight:800;">HYPERCAR CLASS</div>
-      <div id="menu-veh-name" class="font-display" style="font-size:clamp(1.4rem, 3.5vw, 2.2rem);">FALCON GT</div>
-      <div style="font-size:12px; color:var(--muted);">Drag screen to rotate 360° • Track: <strong id="menu-track-name" style="color:#fff;">Mumbai Coastal Road</strong></div>
-    </div>
-  </div>
-
-  <!-- Bottom Action & Modes -->
-  <div class="pointer-auto" style="display:flex; flex-direction:column; gap:12px;">
+  <div class="home-bottom pointer-auto">
     <div class="menu-grid" id="mode-grid"></div>
-    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
-      <button id="btn-open-garage" class="btn-race btn-dark font-display" style="padding:14px 24px; font-size:14px;">
-        🏎️ GARAGE (16 VEHICLES)
+    <div class="home-actions">
+      <button id="btn-open-garage" class="btn btn-dark btn-action" type="button">
+        <svg class="ico"><use href="#i-car"></use></svg><span>GARAGE<small>16 VEHICLES</small></span>
       </button>
-      <button id="btn-open-tracks" class="btn-race btn-dark font-display" style="padding:14px 24px; font-size:14px;">
-        🌍 CIRCUITS (6 TRACKS)
+      <button id="btn-open-tracks" class="btn btn-dark btn-action" type="button">
+        <svg class="ico"><use href="#i-map"></use></svg><span>CIRCUITS<small>6 TRACKS</small></span>
       </button>
-      <button id="btn-launch-race" class="btn-race btn-crimson font-display" style="padding:14px 38px; font-size:17px;">
-        🔥 RACE NOW
+      <button id="btn-launch-race" class="btn btn-crimson btn-race-now font-display" type="button">
+        <svg class="ico"><use href="#i-flag"></use></svg><span>RACE NOW</span>
       </button>
     </div>
   </div>
@@ -300,145 +657,161 @@
 
 <!-- 3. GARAGE MODAL -->
 <div id="garage-modal" class="modal-backdrop hidden">
-  <div class="glass modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+  <div class="glass modal-box modal-garage">
+    <div class="modal-head">
       <div>
-        <h2 class="font-display" style="font-size:22px; color:var(--gold);">RAFTAAR PERFORMANCE GARAGE</h2>
-        <div style="font-size:12px; color:var(--muted);">12 Supercars + 4 Leaning Superbikes • Customize Paint, Neon, Rims, Spoiler &amp; Exhaust</div>
+        <h2 class="font-display modal-title"><svg class="ico"><use href="#i-car"></use></svg>PERFORMANCE GARAGE</h2>
+        <div class="modal-sub">12 supercars + 4 superbikes • Paint, neon, rims, spoiler, exhaust &amp; tune</div>
       </div>
-      <button id="btn-close-garage" class="btn-race btn-crimson" style="padding:8px 16px; font-size:13px;">CLOSE ✕</button>
+      <button id="btn-close-garage" class="btn btn-dark btn-icon" type="button" aria-label="Close garage"><svg class="ico"><use href="#i-x"></use></svg></button>
     </div>
-
-    <!-- Customizer Strip -->
-    <div class="glass" style="padding:12px; border-radius:14px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
-      <div>
-        <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">BODY PAINT</div>
-        <div id="paint-swatches" style="display:flex; gap:8px;"></div>
-      </div>
-      <div>
-        <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">NEON UNDERGLOW</div>
-        <div id="neon-swatches" style="display:flex; gap:8px;"></div>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button id="btn-upg-rims" class="btn-race btn-dark" style="padding:8px 12px; font-size:12px;">RIMS: PRO</button>
-        <button id="btn-upg-spoiler" class="btn-race btn-dark" style="padding:8px 12px; font-size:12px;">SPOILER: GT WING</button>
-        <button id="btn-upg-exhaust" class="btn-race btn-dark" style="padding:8px 12px; font-size:12px;">EXHAUST: V12 ROAR</button>
-        <button id="btn-upg-tune" class="btn-race btn-gold" style="padding:8px 14px; font-size:12px;">⚡ TUNE +1 (500 🪙)</button>
+    <div class="garage-layout">
+      <aside class="glass-inset">
+        <div class="cust-title">
+          <span class="eyebrow">BODY PAINT</span>
+          <div id="paint-swatches" class="swatches"></div>
+        </div>
+        <div class="cust-title">
+          <span class="eyebrow">NEON UNDERGLOW</span>
+          <div id="neon-swatches" class="swatches"></div>
+        </div>
+        <div class="cust-grid">
+          <button id="btn-upg-rims" class="btn btn-dark btn-sm" type="button">RIMS: PRO</button>
+          <button id="btn-upg-spoiler" class="btn btn-dark btn-sm" type="button">SPOILER: GT WING</button>
+          <button id="btn-upg-exhaust" class="btn btn-dark btn-sm" type="button">EXHAUST: V12 ROAR</button>
+          <button id="btn-upg-tune" class="btn btn-gold btn-sm" type="button">TUNE +1 (500) • LVL 1</button>
+        </div>
+      </aside>
+      <div class="garage-list-wrap">
+        <div class="grid-cards" id="vehicle-list"></div>
       </div>
     </div>
-
-    <div class="grid-cards" id="vehicle-list"></div>
   </div>
 </div>
 
 <!-- 4. TRACK SELECT MODAL -->
 <div id="track-modal" class="modal-backdrop hidden">
-  <div class="glass modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+  <div class="glass modal-box modal-tracks">
+    <div class="modal-head">
       <div>
-        <h2 class="font-display" style="font-size:22px; color:var(--gold);">WORLD CIRCUITS &amp; WEATHER</h2>
-        <div style="font-size:12px; color:var(--muted);">Each circuit features shortcuts, jump ramps &amp; dynamic weather</div>
+        <h2 class="font-display modal-title"><svg class="ico"><use href="#i-map"></use></svg>WORLD CIRCUITS</h2>
+        <div class="modal-sub">6 circuits • Each features shortcuts, jump ramps &amp; dynamic weather</div>
       </div>
-      <button id="btn-close-tracks" class="btn-race btn-crimson" style="padding:8px 16px; font-size:13px;">CLOSE ✕</button>
+      <button id="btn-close-tracks" class="btn btn-dark btn-icon" type="button" aria-label="Close circuits"><svg class="ico"><use href="#i-x"></use></svg></button>
     </div>
-    <div class="grid-cards" id="track-list"></div>
+    <div class="grid-cards track-grid" id="track-list"></div>
   </div>
 </div>
 
-<!-- 5. AUDIO SETTINGS MODAL -->
+<!-- 5. RIVAL CHALLENGE (VS) MODAL -->
+<div id="rival-modal" class="modal-backdrop hidden">
+  <div class="glass modal-box modal-rival">
+    <div class="modal-head">
+      <div>
+        <h2 class="font-display modal-title"><svg class="ico"><use href="#i-trophy"></use></svg>RIVAL CHALLENGE</h2>
+        <div class="modal-sub" id="rival-sub">Beat the rival to climb the leaderboard</div>
+      </div>
+      <button id="btn-close-rival" class="btn btn-dark btn-icon" type="button" aria-label="Close rival challenge"><svg class="ico"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="vs-layout" id="rival-vs-body"></div>
+    <div class="vs-actions">
+      <button id="btn-rival-challenge" class="btn btn-crimson btn-lg font-display" type="button"><svg class="ico"><use href="#i-flag"></use></svg>CHALLENGE RIVAL</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. AUDIO SETTINGS MODAL -->
 <div id="settings-modal" class="modal-backdrop hidden">
-  <div class="glass modal-box" style="max-width:420px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h2 class="font-display" style="font-size:20px; color:var(--gold);">ACOUSTIC STUDIO</h2>
-      <button id="btn-close-settings" class="btn-race btn-crimson" style="padding:6px 14px; font-size:12px;">DONE</button>
+  <div class="glass modal-box modal-settings">
+    <div class="modal-head">
+      <h2 class="font-display modal-title"><svg class="ico"><use href="#i-sound"></use></svg>ACOUSTIC STUDIO</h2>
+      <button id="btn-close-settings" class="btn btn-dark btn-icon" type="button" aria-label="Close audio settings"><svg class="ico"><use href="#i-x"></use></svg></button>
     </div>
-    <div style="display:flex; flex-direction:column; gap:14px;">
-      <label style="font-size:13px; font-weight:700;">Master Volume: <span id="vol-label">80%</span>
-        <input id="vol-slider" type="range" min="0" max="100" value="80" style="width:100%; margin-top:6px;" />
+    <div class="settings-body">
+      <label class="field-label">Master Volume: <span id="vol-label">80%</span>
+        <input id="vol-slider" type="range" min="0" max="100" value="80" />
       </label>
-      <button id="btn-mute-toggle" class="btn-race btn-dark" style="padding:10px; font-weight:800;">🔊 SOUND: ON</button>
-      <button id="btn-test-voice" class="btn-race btn-gold" style="padding:10px; font-weight:800;">🎙️ TEST COMMENTATOR VOICE</button>
-      <button id="btn-reset-save" class="btn-race btn-dark" style="padding:10px; font-weight:800;">🗑️ RESET ALL PROGRESS</button>
+      <button id="btn-mute-toggle" class="btn btn-dark btn-block" type="button">SOUND: ON</button>
+      <button id="btn-test-voice" class="btn btn-gold btn-block" type="button">TEST COMMENTATOR VOICE</button>
+      <button id="btn-reset-save" class="btn btn-danger btn-block" type="button">RESET ALL PROGRESS</button>
     </div>
   </div>
 </div>
 
-<!-- 6. LIVE RACE HUD -->
+<!-- 7. LIVE RACE HUD -->
 <div id="race-hud" class="hidden">
   <div class="hud-top">
-    <!-- Top-Left Speedometer -->
-    <div class="glass speedo-box">
-      <div style="font-size:10px; letter-spacing:0.2em; color:var(--gold); font-weight:800;">DIGITAL TELEMETRY</div>
-      <div class="font-display speed-num"><span id="speed-val">0</span> <span style="font-size:14px; color:var(--xenon);">KM/H</span></div>
-      <div style="font-size:11px; color:var(--muted); margin-top:4px;">
-        GEAR <strong id="gear-val" style="color:#fff;">1</strong> • DMG <strong id="dmg-val" style="color:#4ade80;">0%</strong>
+    <div class="hud-cluster hud-left pointer-auto">
+      <div class="minimap-ring"><canvas id="minimap-canvas" width="164" height="164"></canvas></div>
+      <div class="hud-chip"><svg class="ico"><use href="#i-flag"></use></svg><span>LAP <b id="lap-val">1/3</b></span></div>
+    </div>
+
+    <div class="speedo-center">
+      <div class="speedo-line">
+        <span id="speed-val" class="speed-num font-display">0</span>
+        <span class="speed-unit">KM/H</span>
+        <span id="gear-val" class="gear-badge font-display">1</span>
+      </div>
+      <div class="speedo-meta">
+        <span><i class="dot gold"></i><b id="dist-val">0.00</b> KM</span>
+        <span class="sep"></span>
+        <span><i class="dot cyan"></i><b id="time-val">00:00</b></span>
+      </div>
+      <div id="mode-status-box" class="hud-chip mode-chip">
+        <span id="hud-mode-label">QUICK RACE</span>
+        <b id="hud-mode-sub" class="font-display">8 RACERS</b>
       </div>
     </div>
 
-    <!-- Top-Center Mode / Police Timer -->
-    <div id="mode-status-box" class="glass" style="padding:8px 16px; border-radius:14px; text-align:center;">
-      <div id="hud-mode-label" style="font-size:11px; font-weight:800; color:var(--gold);">QUICK RACE</div>
-      <div id="hud-mode-sub" class="font-display" style="font-size:16px;">8 RACERS</div>
-    </div>
-
-    <!-- Top-Right Position, Lap & Mini-Map -->
-    <div class="glass" style="padding:10px 14px; border-radius:18px; display:flex; gap:12px; align-items:center;">
-      <div style="text-align:right;">
-        <div style="font-size:11px; color:var(--muted); font-weight:700;">POS</div>
-        <div class="font-display" style="font-size:22px; color:var(--gold);" id="pos-val">8/8</div>
-        <div style="font-size:12px; font-weight:800;">LAP <span id="lap-val">1/3</span></div>
-      </div>
-      <canvas id="minimap-canvas" width="74" height="74" style="border-radius:12px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.18);"></canvas>
-      <button id="btn-quit-race" class="btn-race btn-dark pointer-auto" style="padding:6px 10px; font-size:11px;">EXIT</button>
+    <div class="hud-cluster hud-right pointer-auto">
+      <div class="hud-chip pos-chip"><span class="dim">POS</span><b id="pos-val" class="font-display">8/8</b></div>
+      <div class="hud-chip dmg-chip"><span class="dim">DMG</span><b id="dmg-val" class="font-display">0%</b></div>
+      <button id="btn-quit-race" class="hud-icon-btn" type="button" aria-label="Exit race"><svg class="ico"><use href="#i-pause"></use></svg></button>
     </div>
   </div>
 
   <!-- Live Commentary Ticker -->
   <div id="commentary-banner">3... 2... 1... JAAAO! Shuruaat ho gayi hai!</div>
 
-  <!-- Bottom Controls & Nitro Bar -->
+  <!-- Bottom Controls -->
   <div class="touch-controls">
-    <!-- Bottom-Left Touch Steer -->
-    <div style="display:flex; gap:10px;">
-      <button id="btn-left" class="touch-btn" style="width:66px; height:66px; border-radius:50%; font-size:24px;">◀</button>
-      <button id="btn-right" class="touch-btn" style="width:66px; height:66px; border-radius:50%; font-size:24px;">▶</button>
+    <div class="steer-pad">
+      <button id="btn-left" class="touch-btn steer-btn" type="button" aria-label="Steer left"><svg class="ico"><use href="#i-chevron-left"></use></svg></button>
+      <button id="btn-right" class="touch-btn steer-btn" type="button" aria-label="Steer right"><svg class="ico"><use href="#i-chevron-right"></use></svg></button>
     </div>
 
-    <!-- Bottom-Right Nitro + Gas/Brake -->
-    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-      <div class="glass-crimson" style="padding:8px 14px; border-radius:14px; text-align:right;">
-        <div style="font-size:10px; letter-spacing:0.2em; color:#00f0ff; font-weight:900;">NITRO OXIDE [SPACE]</div>
+    <div class="right-controls">
+      <div class="nitro-cluster glass-crimson">
+        <div class="nitro-head"><span><svg class="ico"><use href="#i-bolt"></use></svg>NITRO</span><span id="nitro-pct">100%</span></div>
         <div class="nitro-wrap"><div id="nitro-bar" class="nitro-fill nitro-full"></div></div>
-        <button id="btn-nitro" class="btn-race pointer-auto" style="background:linear-gradient(90deg,#0088ff,#00f0ff); color:#04101c; font-weight:900; padding:6px 16px; font-size:12px; width:100%;">
-          IGNITE NITRO 🔥
-        </button>
+        <button id="btn-nitro" class="btn nitro-btn pointer-auto" type="button"><svg class="ico"><use href="#i-bolt"></use></svg>IGNITE NITRO</button>
       </div>
-      <div style="display:flex; gap:10px;">
-        <button id="btn-brake" class="touch-btn" style="width:64px; height:64px; border-radius:50%; font-size:11px; background:rgba(220,38,38,0.45);">BRAKE<br>/DRIFT</button>
-        <button id="btn-gas" class="touch-btn" style="width:78px; height:78px; border-radius:50%; font-size:13px; background:rgba(22,163,74,0.48);">GAS</button>
+      <div class="pedal-pad">
+        <button id="btn-brake" class="touch-btn pedal brake-btn" type="button" aria-label="Brake and drift"><svg class="ico"><use href="#i-brake"></use></svg><span>DRIFT</span></button>
+        <button id="btn-gas" class="touch-btn pedal gas-btn" type="button" aria-label="Accelerate"><svg class="ico"><use href="#i-bolt"></use></svg><span>GAS</span></button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 7. FINISH / PODIUM / LEVEL UP MODAL -->
+<!-- 8. FINISH / PODIUM / LEVEL UP MODAL -->
 <div id="result-screen" class="modal-backdrop hidden">
-  <div class="glass modal-box" style="max-width:460px; text-align:center;">
-    <div id="result-badge" style="font-size:12px; letter-spacing:0.25em; color:var(--gold); font-weight:900;">PODIUM FINISH</div>
-    <h2 id="result-title" class="font-display" style="font-size:34px; color:var(--gold); margin-top:4px;">JEET GAYE!</h2>
-    <p id="result-sub" style="color:#d4dcef; margin-top:6px; font-size:14px;">RAFTAAR ke Legend ban gaye aap!</p>
-    <div class="glass" style="margin:16px 0; padding:14px; border-radius:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div><div style="font-size:11px; color:var(--muted);">POSITION</div><div id="res-pos" class="font-display" style="font-size:22px;">1ST</div></div>
-      <div><div style="font-size:11px; color:var(--muted);">COINS EARNED</div><div id="res-coins" class="font-display" style="font-size:22px; color:var(--gold);">+1,500</div></div>
-      <div><div style="font-size:11px; color:var(--muted);">NEAR MISS / AIR</div><div id="res-bonus" class="font-display" style="font-size:18px; color:var(--xenon);">+250</div></div>
-      <div><div style="font-size:11px; color:var(--muted);">XP GAINED</div><div id="res-xp" class="font-display" style="font-size:18px; color:#4ade80;">+320 XP</div></div>
+  <div class="glass modal-box modal-result">
+    <div id="result-badge" class="eyebrow">PODIUM FINISH</div>
+    <h2 id="result-title" class="font-display result-title">JEET GAYE!</h2>
+    <p id="result-sub" class="modal-sub">RAFTAAR ke Legend ban gaye aap!</p>
+    <div class="result-grid">
+      <div class="res-tile"><span>POSITION</span><b id="res-pos" class="font-display">#1</b></div>
+      <div class="res-tile"><span>COINS EARNED</span><b id="res-coins" class="font-display gold">+1,500</b></div>
+      <div class="res-tile"><span>NEAR MISS / AIR</span><b id="res-bonus" class="font-display cyan">+250</b></div>
+      <div class="res-tile"><span>XP GAINED</span><b id="res-xp" class="font-display green">+320 XP</b></div>
     </div>
-    <div id="levelup-banner" class="hidden" style="background:linear-gradient(90deg,#ff1e38,#ffae00); color:#07090e; font-weight:900; padding:8px; border-radius:10px; margin-bottom:14px;">
-      🎉 LEVEL UP! NEW RANK UNLOCKED!
+    <div id="res-goals" class="res-goals"></div>
+    <div id="levelup-banner" class="hidden">LEVEL UP! NEW RANK UNLOCKED!</div>
+    <div class="result-actions">
+      <button id="btn-race-again" class="btn btn-dark" type="button"><svg class="ico"><use href="#i-play"></use></svg>RACE AGAIN</button>
+      <button id="btn-continue" class="btn btn-gold font-display" type="button"><svg class="ico"><use href="#i-car"></use></svg>CONTINUE</button>
     </div>
-    <button id="btn-continue" class="btn-race btn-gold font-display" style="width:100%; padding:14px; font-size:16px;">
-      CONTINUE TO SHOWROOM
-    </button>
   </div>
 </div>
 
@@ -489,6 +862,36 @@ const MODES = [
 const PAINTS = ['#ff1e38','#ffae00','#00d4ff','#10b981','#a855f7','#f8fafc','#111827','#ff6a00'];
 const NEONS  = ['#00f0ff','#ff1e38','#ffae00','#22c55e','#d946ef','#ffffff'];
 
+// --- DAILY GOALS ---
+const GOALS = [
+  { id:'race',  label:'Finish a race',     target:1,   reward:300, icon:'i-flag' },
+  { id:'win',   label:'Win a race',        target:1,   reward:500, icon:'i-trophy' },
+  { id:'nitro', label:'Use Nitro 5 times', target:5,   reward:400, icon:'i-bolt' },
+  { id:'speed', label:'Touch 280 KM/H',    target:280, reward:600, icon:'i-speed', unit:' KM/H' }
+];
+
+// --- RIVAL RACERS (VS card + challenge modal) ---
+const RIVALS = [
+  { name:'Arjun "Blaze" Mehta', short:'AB', car:'venom_x',      color:'#ff7a1a', taunt:'Coastal road mera ghar hai — try to keep up!' },
+  { name:'Sophia Khan',         short:'SK', car:'blaze_r',      color:'#ff2a45', taunt:'Lights out, and you are already behind me.' },
+  { name:'Kabir Rana',          short:'KR', car:'phantom_s',    color:'#a855f7', taunt:'Neon nights, zero mercy. Race me if you dare.' },
+  { name:'Aisha Rao',           short:'AR', car:'night_viper',  color:'#10b981', taunt:'Snow, dust or rain — I own every corner.' },
+  { name:'Vikram Sethi',        short:'VS', car:'storm_falcon', color:'#3b82f6', taunt:'My turbo spools faster than your heartbeat.' },
+  { name:'Neha Joshi',          short:'NJ', car:'ghost_rider',  color:'#e2e8f0', taunt:'You will only see my tail lights tonight.' },
+  { name:'Dev Malhotra',        short:'DM', car:'inferno_gtr',  color:'#ef4444', taunt:'Three laps. One legend. That is me.' },
+  { name:'Rhea Kapoor',         short:'RK', car:'hyperion_x',   color:'#ec4899', taunt:'Nitro on the straights, bravery in the bends.' }
+];
+
+// --- TRACK MAP SHAPES (normalized 0..100 coords: minimap radar + circuit previews) ---
+const TRACK_SHAPES = {
+  mumbai: [[15,60],[25,30],[50,18],[78,25],[88,50],[75,78],[48,86],[22,82]],
+  delhi:  [[18,25],[82,20],[86,75],[60,82],[55,55],[35,80],[15,70]],
+  ladakh: [[12,70],[28,28],[45,58],[62,22],[88,45],[74,80],[45,88]],
+  jaipur: [[14,50],[30,22],[55,30],[70,15],[88,35],[82,68],[58,86],[30,78]],
+  tokyo:  [[20,30],[50,15],[82,30],[80,62],[55,80],[48,50],[30,70],[18,55]],
+  dubai:  [[10,40],[40,18],[88,20],[90,42],[52,50],[86,62],[82,84],[28,82]]
+};
+
 // --- PLAYER STATE ---
 const state = {
   coins: 5000,
@@ -508,12 +911,13 @@ const state = {
   lang: 'HI', // 'HI' or 'EN'
   muted: false,
   volume: 0.8,
-  lastDaily: ''
+  lastDaily: '',
+  goals: { date: '', progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] }
 };
 
 // --- SAVE / LOAD (localStorage) ---
 const SAVE_KEY = 'raftaar_save_v1';
-const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'lang', 'muted', 'volume', 'lastDaily'];
+const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'lang', 'muted', 'volume', 'lastDaily', 'goals'];
 
 function loadState() {
   try {
@@ -543,6 +947,14 @@ function loadState() {
     if (typeof data.muted === 'boolean') state.muted = data.muted;
     state.volume = num(data.volume, 0, 1, state.volume);
     if (typeof data.lastDaily === 'string') state.lastDaily = data.lastDaily;
+    state.goals = { date: '', progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] };
+    if (data.goals && typeof data.goals === 'object') {
+      if (typeof data.goals.date === 'string') state.goals.date = data.goals.date;
+      if (data.goals.progress && typeof data.goals.progress === 'object') {
+        for (const g of GOALS) state.goals.progress[g.id] = Math.floor(num(data.goals.progress[g.id], 0, g.target, 0));
+      }
+      if (Array.isArray(data.goals.claimed)) state.goals.claimed = data.goals.claimed.filter(id => GOALS.some(g => g.id === id));
+    }
   } catch (e) {}
 }
 function saveState() {
@@ -553,6 +965,7 @@ function saveState() {
   } catch (e) {}
 }
 loadState();
+ensureDailyGoals();
 
 // --- ACOUSTIC WEB AUDIO ENGINE ---
 class AcousticEngine {
@@ -791,7 +1204,7 @@ function triggerCommentary(key, force = false) {
   const text = entry[state.lang] || entry.HI;
   const banner = document.getElementById('commentary-banner');
   if (banner) {
-    banner.textContent = '🎙️ ' + text;
+    banner.textContent = text;
     banner.style.opacity = '1';
     banner.style.transform = 'translateX(-50%) scale(1.04)';
     setTimeout(() => { banner.style.transform = 'translateX(-50%) scale(1)'; }, 220);
@@ -918,6 +1331,7 @@ function activateNitro() {
   if (!race.active || race.countdown > 0) return;
   if (race.nitro >= 18 && !race.nitroActive) {
     race.nitroActive = true;
+    bumpGoal('nitro', 1);
     audio.playNitro();
     triggerCommentary('nitro');
     document.getElementById('race-hud').classList.add('shake');
@@ -1025,6 +1439,9 @@ function finishRace(won = true) {
   if (won && state.selectedMode === 'career' && state.careerStage < 50) {
     state.careerStage++;
   }
+  ensureDailyGoals();
+  bumpGoal('race', 1);
+  if (won && pos === 1) bumpGoal('win', 1);
   saveState();
 
   if (won) {
@@ -1041,6 +1458,11 @@ function finishRace(won = true) {
   document.getElementById('res-bonus').textContent = `+${race.bonusCoins}`;
   document.getElementById('res-xp').textContent = `+${gainedXp} XP`;
   document.getElementById('levelup-banner').classList.toggle('hidden', !leveledUp);
+  const resGoals = document.getElementById('res-goals');
+  if (resGoals) {
+    const ready = GOALS.filter(g => (state.goals.progress[g.id] || 0) >= g.target && !state.goals.claimed.includes(g.id));
+    resGoals.innerHTML = ready.map(g => `<span class="res-goal-chip"><svg class="ico"><use href="#${g.icon}"></use></svg>${g.label} <b>+${g.reward}</b></span>`).join('');
+  }
 
   syncTopUI();
   document.getElementById('result-screen').classList.remove('hidden');
@@ -1206,15 +1628,26 @@ function update(dt) {
   document.getElementById('gear-val').textContent = Math.min(6, Math.floor(dispSpeed / 56) + 1);
   const dmgEl = document.getElementById('dmg-val');
   dmgEl.textContent = `${race.damage}%`;
-  dmgEl.style.color = race.damage > 60 ? '#ff1e38' : race.damage > 25 ? '#ffae00' : '#4ade80';
+  dmgEl.style.color = race.damage > 60 ? '#ff2a45' : race.damage > 25 ? '#ffb400' : '#4ade80';
 
   const posNow = computePlayerPosition();
   document.getElementById('pos-val').textContent = `${posNow}/8`;
   document.getElementById('lap-val').textContent = `${Math.min(race.lap, race.totalLaps)}/${race.totalLaps}`;
 
+  const distEl = document.getElementById('dist-val');
+  if (distEl) distEl.textContent = (race.z / 1000).toFixed(2);
+  const timeEl = document.getElementById('time-val');
+  if (timeEl) {
+    const tt = Math.max(0, Math.floor(race.timeElapsed));
+    timeEl.textContent = `${String(Math.floor(tt / 60)).padStart(2, '0')}:${String(tt % 60).padStart(2, '0')}`;
+  }
+  if (race.countdown <= 0 && dispSpeed > (state.goals.progress.speed || 0)) bumpGoal('speed', dispSpeed);
+
   const nitroBar = document.getElementById('nitro-bar');
   nitroBar.style.width = `${race.nitro}%`;
   nitroBar.classList.toggle('nitro-full', race.nitro >= 95);
+  const nitroPct = document.getElementById('nitro-pct');
+  if (nitroPct) nitroPct.textContent = `${Math.round(race.nitro)}%`;
 
   drawMinimap();
 }
@@ -1248,8 +1681,8 @@ function drawShowroom() {
   ctx.restore();
 
   const cx = W * 0.5;
-  const cy = H * 0.62;
-  const rx = Math.min(260, W * 0.36);
+  const cy = H * 0.57;
+  const rx = Math.min(230, W * 0.30);
   const ry = rx * 0.32;
 
   // Neon Underglow on Turntable
@@ -1282,8 +1715,9 @@ function drawShowroom() {
     ctx.stroke();
   }
 
-  // Draw 3D Projected Supercar or Superbike on Turntable
-  draw3DVehicle(cx, cy - 12, 1.35, showroomAngle, state.paint, state.neon, veh.type === 'BIKE', 0, false);
+  // Draw 3D Projected Supercar or Superbike on Turntable (scales down on short landscape screens)
+  const carScale = Math.max(0.84, Math.min(1.3, H / 520 + 0.28));
+  draw3DVehicle(cx, cy - 10, carScale, showroomAngle, state.paint, state.neon, veh.type === 'BIKE', 0, false);
 
   // Subtle ambient studio smoke particles
   const t = performance.now() * 0.001;
@@ -1422,6 +1856,12 @@ function draw3DVehicle(cx, cy, scale, angle, bodyColor, neonColor, isBike, lean 
   ctx.restore();
 }
 
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
 function drawRace() {
   const track = getCurrentTrack();
   const veh = getCurrentVehicle();
@@ -1516,6 +1956,25 @@ function drawRace() {
     const curveAtDepth = Math.sin(race.z * 0.004 + (1 - depth) * 2.2) * 110 * (1 - depth);
     const rx = W * 0.5 + curveAtDepth + steerOffset * depth + r.x * (roadWAtDepth * 0.42);
     draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, 0, r.isPolice);
+
+    // Floating position tag above each opponent (1st / 2nd / 3rd ...)
+    if (!r.isPolice && state.selectedMode !== 'timetrial' && relZ < 175 && depth > 0.2) {
+      let rank = 1 + (race.z > r.z ? 1 : 0);
+      for (const o of race.rivals) {
+        if (o !== r && !o.isPolice && o.z > r.z) rank++;
+      }
+      const fs = Math.max(10, Math.round(15 * (0.4 + depth * 0.8)));
+      ctx.save();
+      ctx.font = `italic 900 ${fs}px "Arial Black", Impact, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.lineWidth = Math.max(2, fs * 0.22);
+      ctx.strokeStyle = 'rgba(4, 8, 16, 0.92)';
+      ctx.strokeText(ordinal(rank), rx, ry - 32 * depth - 3);
+      ctx.fillStyle = rank === 1 ? '#ffc233' : '#f4f7ff';
+      ctx.fillText(ordinal(rank), rx, ry - 32 * depth - 3);
+      ctx.restore();
+    }
   }
 
   // Police Helicopter Spotlight in Police Chase Mode
@@ -1571,31 +2030,55 @@ function drawMinimap() {
   const mc = document.getElementById('minimap-canvas');
   if (!mc) return;
   const mctx = mc.getContext('2d');
-  mctx.clearRect(0, 0, 74, 74);
-
-  // Track oval
-  mctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  mctx.lineWidth = 4;
-  mctx.beginPath();
-  mctx.ellipse(37, 37, 24, 28, 0, 0, Math.PI * 2);
-  mctx.stroke();
-
-  // Rivals dots
-  for (const r of race.rivals) {
-    const a = ((r.z % race.lapLength) / race.lapLength) * Math.PI * 2 - Math.PI / 2;
-    const rx = 37 + Math.cos(a) * 24;
-    const ry = 37 + Math.sin(a) * 28;
-    mctx.fillStyle = r.isPolice ? '#3b82f6' : '#ff1e38';
+  const S = mc.width;
+  mctx.clearRect(0, 0, S, S);
+  const track = getCurrentTrack();
+  const pts = TRACK_SHAPES[track.id] || TRACK_SHAPES.mumbai;
+  const pad = S * 0.17;
+  const map = pts.map(p => [pad + (p[0] / 100) * (S - pad * 2), pad + (p[1] / 100) * (S - pad * 2)]);
+  const trace = () => {
     mctx.beginPath();
-    mctx.arc(rx, ry, 3, 0, Math.PI * 2);
+    map.forEach((p, i) => (i === 0 ? mctx.moveTo(p[0], p[1]) : mctx.lineTo(p[0], p[1])));
+    mctx.closePath();
+  };
+  mctx.lineJoin = 'round';
+  mctx.lineCap = 'round';
+  // Outer glow + road ribbon
+  trace();
+  mctx.strokeStyle = 'rgba(0, 212, 255, 0.28)';
+  mctx.lineWidth = S * 0.11;
+  mctx.stroke();
+  trace();
+  mctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  mctx.lineWidth = S * 0.045;
+  mctx.stroke();
+  // Start line marker
+  mctx.fillStyle = track.stripe || '#ffb400';
+  mctx.beginPath();
+  mctx.arc(map[0][0], map[0][1], S * 0.035, 0, Math.PI * 2);
+  mctx.fill();
+  const at = (t) => {
+    const f = (((t % 1) + 1) % 1) * map.length;
+    const i = Math.floor(f), a = map[i % map.length], b = map[(i + 1) % map.length], k = f - i;
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
+  // Rivals
+  for (const r of race.rivals) {
+    const p = at(r.z / race.lapLength);
+    mctx.fillStyle = r.isPolice ? '#3b82f6' : '#ff5566';
+    mctx.beginPath();
+    mctx.arc(p[0], p[1], S * 0.024, 0, Math.PI * 2);
     mctx.fill();
   }
-
-  // Player dot
-  const pa = ((race.z % race.lapLength) / race.lapLength) * Math.PI * 2 - Math.PI / 2;
-  mctx.fillStyle = '#ffae00';
+  // Player
+  const pp = at(race.z / race.lapLength);
+  mctx.fillStyle = '#0a0d16';
   mctx.beginPath();
-  mctx.arc(37 + Math.cos(pa) * 24, 37 + Math.sin(pa) * 28, 4, 0, Math.PI * 2);
+  mctx.arc(pp[0], pp[1], S * 0.052, 0, Math.PI * 2);
+  mctx.fill();
+  mctx.fillStyle = '#ffc233';
+  mctx.beginPath();
+  mctx.arc(pp[0], pp[1], S * 0.036, 0, Math.PI * 2);
   mctx.fill();
 }
 
@@ -1609,33 +2092,187 @@ function mainLoop(now) {
 }
 
 // --- UI POPULATION & INTERACTIONS ---
+const MODE_ICONS = { career:'i-trophy', quick:'i-flag', police:'i-shield', bike_vs_car:'i-bolt', timetrial:'i-clock', daily:'i-gift' };
+
+function ensureDailyGoals() {
+  const today = todayKey();
+  if (!state.goals || state.goals.date !== today) {
+    state.goals = { date: today, progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] };
+    return true;
+  }
+  return false;
+}
+
+function bumpGoal(id, value) {
+  ensureDailyGoals();
+  const g = GOALS.find(x => x.id === id);
+  if (!g) return;
+  const cur = Math.max(0, Number(state.goals.progress[id]) || 0);
+  if (id === 'speed') state.goals.progress[id] = Math.min(g.target, Math.max(cur, Math.floor(value)));
+  else state.goals.progress[id] = Math.min(g.target, cur + value);
+}
+
+function claimGoal(id) {
+  const g = GOALS.find(x => x.id === id);
+  if (!g) return;
+  ensureDailyGoals();
+  if (state.goals.claimed.includes(id)) return;
+  if ((state.goals.progress[id] || 0) < g.target) return;
+  state.goals.claimed.push(id);
+  state.coins += g.reward;
+  audio.playCheer();
+  saveState();
+  syncTopUI();
+}
+
+function renderGoals() {
+  ensureDailyGoals();
+  const list = document.getElementById('goals-list');
+  if (!list) return;
+  let ready = 0;
+  list.innerHTML = GOALS.map(g => {
+    const val = Math.min(g.target, Math.max(0, Number(state.goals.progress[g.id]) || 0));
+    const done = val >= g.target;
+    const claimed = state.goals.claimed.includes(g.id);
+    if (done && !claimed) ready++;
+    const pct = Math.round((val / g.target) * 100);
+    const right = claimed
+      ? `<span class="goal-claimed" title="Claimed"><svg class="ico"><use href="#i-check"></use></svg></span>`
+      : done
+        ? `<button type="button" class="goal-claim" data-goal="${g.id}" aria-label="Claim ${g.reward} coins"><svg class="ico"><use href="#i-coin"></use></svg>+${g.reward}</button>`
+        : `<span class="goal-reward"><svg class="ico"><use href="#i-coin"></use></svg>${g.reward}</span>`;
+    return `<div class="goal-row${done ? ' done' : ''}${claimed ? ' claimed' : ''}">
+      <span class="goal-ico"><svg class="ico"><use href="#${g.icon}"></use></svg></span>
+      <div class="goal-main">
+        <div class="goal-top"><span class="goal-label">${g.label}</span><span class="goal-count">${val}/${g.target}${g.unit || ''}</span></div>
+        <div class="goal-bar"><i style="width:${pct}%"></i></div>
+      </div>${right}</div>`;
+  }).join('');
+  const tag = document.getElementById('goals-count');
+  if (tag) {
+    const doneCount = GOALS.filter(g => state.goals.claimed.includes(g.id)).length;
+    tag.textContent = ready > 0 ? `${ready} READY TO CLAIM` : `${doneCount}/${GOALS.length} DONE`;
+  }
+}
+
+function playerStats() {
+  const v = getCurrentVehicle();
+  const tb = (state.tuneLevel - 1) * 2;
+  return {
+    speed: Math.min(100, v.speed + tb),
+    accel: Math.min(100, v.accel + tb),
+    handling: Math.min(100, v.handling + tb),
+    nitro: Math.min(100, v.nitro + tb)
+  };
+}
+
+function renderHeroStats() {
+  const wrap = document.getElementById('menu-veh-stats');
+  if (!wrap) return;
+  const st = playerStats();
+  wrap.innerHTML = [['TOP SPD', st.speed], ['ACCEL', st.accel], ['HANDLING', st.handling], ['NITRO', st.nitro]]
+    .map(([label, val]) => `<div class="hstat"><span>${label}</span><div class="hstat-bar"><i style="width:${val}%"></i></div><b>${val}</b></div>`)
+    .join('');
+}
+
+function getCurrentRival() {
+  const ti = Math.max(0, TRACKS.findIndex(t => t.id === state.selectedTrack));
+  const mi = Math.max(0, MODES.findIndex(m => m.id === state.selectedMode));
+  const idx = (ti * 2 + mi + Math.max(0, state.careerStage - 1)) % RIVALS.length;
+  const rival = RIVALS[idx];
+  const veh = VEHICLES.find(v => v.id === rival.car) || VEHICLES[1];
+  const boost = 1 + ti * 0.012;
+  return {
+    ...rival, veh,
+    stats: {
+      speed: Math.min(100, Math.round(veh.speed * boost)),
+      accel: Math.min(100, Math.round(veh.accel * boost)),
+      handling: Math.min(100, Math.round(veh.handling * boost)),
+      nitro: Math.min(100, Math.round(veh.nitro * boost))
+    }
+  };
+}
+
+function renderRivalCard() {
+  const el = document.getElementById('rival-card');
+  if (!el) return;
+  const r = getCurrentRival();
+  el.innerHTML = `<div class="rival-head"><span class="eyebrow"><svg class="ico"><use href="#i-trophy"></use></svg>RIVAL OF THE RACE</span><span class="vs-badge font-display">VS</span></div>
+    <div class="rival-body">
+      <span class="rival-avatar" style="background:linear-gradient(135deg, ${r.color}, #8b5cf6)">${r.short}</span>
+      <span class="rival-info"><b>${r.name}</b><span>${r.veh.name} • ${r.veh.type}</span></span>
+      <span class="rival-cta"><svg class="ico"><use href="#i-chevron-right"></use></svg></span>
+    </div>`;
+}
+
+function statRowsHtml(stats) {
+  return [['TOP SPD', stats.speed], ['ACCEL', stats.accel], ['HANDLING', stats.handling], ['NOS', stats.nitro]]
+    .map(([label, val]) => `<div class="vs-stat"><span>${label}</span><div class="stat-bar"><i style="width:${val}%"></i></div><b>${val}</b></div>`)
+    .join('');
+}
+
+function renderRivalModal() {
+  const r = getCurrentRival();
+  const pv = getCurrentVehicle();
+  const ps = playerStats();
+  const tr = getCurrentTrack();
+  const body = document.getElementById('rival-vs-body');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="vs-fighter you">
+      <div class="vs-id"><span class="vs-avatar">YOU</span><div><b>You</b><span>${pv.name}</span></div></div>
+      <div class="vs-stats">${statRowsHtml(ps)}</div>
+    </div>
+    <div class="vs-center">
+      <svg class="ico"><use href="#i-trophy"></use></svg>
+      <span class="vs-word font-display">VS</span>
+      <span class="vs-track">${tr.name}<br>${tr.weather} WEATHER</span>
+    </div>
+    <div class="vs-fighter rival">
+      <div class="vs-id"><span class="vs-avatar" style="background:linear-gradient(135deg, ${r.color}, #c084fc); color:#ffffff">${r.short}</span><div><b>${r.name}</b><span>${r.veh.name}</span></div></div>
+      <div class="vs-stats">${statRowsHtml(r.stats)}</div>
+    </div>`;
+  const sub = document.getElementById('rival-sub');
+  if (sub) sub.textContent = `"${r.taunt}"`;
+}
+
 function syncTopUI() {
   document.getElementById('ui-level').textContent = state.level;
   document.getElementById('ui-xp').textContent = state.xp;
   document.getElementById('ui-coins').textContent = state.coins.toLocaleString();
+  const xpBar = document.getElementById('ui-xp-bar');
+  if (xpBar) xpBar.style.width = `${Math.min(100, Math.max(0, (state.xp / 500) * 100))}%`;
   const veh = getCurrentVehicle();
   document.getElementById('menu-veh-type').textContent = veh.type === 'BIKE' ? 'SUPERBIKE CLASS • LEAN STEER' : 'HYPERCAR CLASS';
   document.getElementById('menu-veh-name').textContent = veh.name;
   document.getElementById('menu-track-name').textContent = getCurrentTrack().name;
+  renderHeroStats();
   renderModes();
+  renderGoals();
+  renderRivalCard();
 }
 
 function renderModes() {
   const grid = document.getElementById('mode-grid');
+  if (!grid) return;
   grid.innerHTML = '';
   for (const m of MODES) {
-    const div = document.createElement('div');
-    div.className = 'mode-card' + (state.selectedMode === m.id ? ' active' : '');
-    const title = m.id === 'career' ? `CAREER (STAGE ${state.careerStage}/50)` : m.name;
-    div.innerHTML = `<div class="font-display" style="font-size:13px; color:${state.selectedMode === m.id ? '#ffae00' : '#fff'};">${title}</div>
-                     <div style="font-size:11px; color:var(--muted); margin-top:3px;">${m.sub}</div>`;
-    div.onclick = () => {
+    const active = state.selectedMode === m.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mode-card' + (active ? ' active' : '');
+    const title = m.id === 'career' ? 'CAREER' : m.id === 'daily' ? 'DAILY 2X' : m.name;
+    const sub = m.id === 'career' ? `STAGE ${state.careerStage}/50` : m.id === 'daily' ? 'COINS + XP' : m.sub.split('•')[0].trim();
+    btn.innerHTML = `<span class="mode-ico"><svg class="ico"><use href="#${MODE_ICONS[m.id] || 'i-flag'}"></use></svg></span>
+      <span class="mode-copy"><b class="font-display">${title}</b><small>${sub}</small></span>`;
+    btn.onclick = () => {
       audio.uiClick(true);
       state.selectedMode = m.id;
       renderModes();
+      renderRivalCard();
       saveState();
     };
-    grid.appendChild(div);
+    grid.appendChild(btn);
   }
 }
 
@@ -1645,8 +2282,10 @@ function renderGarage() {
   pWrap.innerHTML = '';
   PAINTS.forEach(c => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'swatch' + (state.paint === c ? ' selected' : '');
     b.style.background = c;
+    b.setAttribute('aria-label', 'Paint ' + c);
     b.onclick = () => { audio.uiClick(); state.paint = c; saveState(); renderGarage(); };
     pWrap.appendChild(b);
   });
@@ -1655,8 +2294,10 @@ function renderGarage() {
   nWrap.innerHTML = '';
   NEONS.forEach(c => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'swatch' + (state.neon === c ? ' selected' : '');
     b.style.background = c;
+    b.setAttribute('aria-label', 'Neon ' + c);
     b.onclick = () => { audio.uiClick(); state.neon = c; saveState(); renderGarage(); };
     nWrap.appendChild(b);
   });
@@ -1669,19 +2310,22 @@ function renderGarage() {
     const locked = !owned && state.level < v.unlockLvl;
     const card = document.createElement('div');
     card.className = 'item-card' + (selected ? ' selected' : '');
+    const action = owned
+      ? (selected ? 'EQUIPPED' : 'SELECT')
+      : (locked ? `LOCKED • LVL ${v.unlockLvl}` : `UNLOCK • ${v.price.toLocaleString()}`);
     card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:10px; font-weight:800; color:${v.type === 'BIKE' ? '#00f0ff' : '#ffae00'};">${v.type}</span>
-        <span style="font-size:10px; color:var(--muted);">LVL ${v.unlockLvl}</span>
+      <div class="veh-top">
+        <span class="veh-thumb" style="--c:${v.color}"><svg class="ico"><use href="#${v.type === 'BIKE' ? 'i-bike' : 'i-car'}"></use></svg></span>
+        <div class="veh-id"><b class="font-display">${v.name}</b><span>${v.type} • LVL ${v.unlockLvl}</span></div>
+        ${owned ? '<span class="veh-tag">OWNED</span>' : ''}
       </div>
-      <div class="font-display" style="font-size:15px; margin-top:2px;">${v.name}</div>
-      <div class="stat-row"><span>SPEED</span><div class="stat-bar"><div style="width:${v.speed}%"></div></div></div>
-      <div class="stat-row"><span>ACCEL</span><div class="stat-bar"><div style="width:${v.accel}%"></div></div></div>
-      <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><div style="width:${v.handling}%"></div></div></div>
-      <div class="stat-row"><span>NITRO</span><div class="stat-bar"><div style="width:${v.nitro}%"></div></div></div>
-      <button class="btn-race ${owned ? (selected ? 'btn-gold' : 'btn-dark') : (locked ? 'btn-dark' : 'btn-crimson')}" style="width:100%; margin-top:10px; padding:7px; font-size:11px;">
-        ${owned ? (selected ? 'EQUIPPED ✓' : 'SELECT') : (locked ? `🔒 REACH LEVEL ${v.unlockLvl}` : `UNLOCK (${v.price.toLocaleString()} 🪙)`)}
-      </button>
+      <div class="veh-stats">
+        <div class="vstat"><span>SPD</span><div class="stat-bar"><i style="width:${v.speed}%"></i></div></div>
+        <div class="vstat"><span>ACC</span><div class="stat-bar"><i style="width:${v.accel}%"></i></div></div>
+        <div class="vstat"><span>HND</span><div class="stat-bar"><i style="width:${v.handling}%"></i></div></div>
+        <div class="vstat"><span>NOS</span><div class="stat-bar"><i style="width:${v.nitro}%"></i></div></div>
+      </div>
+      <button type="button" class="btn btn-sm btn-block ${owned ? (selected ? 'btn-gold' : 'btn-dark') : (locked ? 'btn-dark' : 'btn-crimson')}">${action}</button>
     `;
     card.onclick = () => {
       audio.uiClick(true);
@@ -1705,20 +2349,29 @@ function renderGarage() {
   });
 }
 
+function trackSvg(t) {
+  const pts = TRACK_SHAPES[t.id] || TRACK_SHAPES.mumbai;
+  const points = pts.concat([pts[0]]).map(p => p.join(',')).join(' ');
+  return `<svg class="track-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <polyline points="${points}" fill="none" stroke="${t.accent}" stroke-opacity="0.32" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"></polyline>
+    <polyline points="${points}" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="5" fill="${t.stripe}"></circle>
+  </svg>`;
+}
+
 function renderTracks() {
   const list = document.getElementById('track-list');
+  if (!list) return;
   list.innerHTML = '';
   TRACKS.forEach(t => {
     const selected = state.selectedTrack === t.id;
     const card = document.createElement('div');
     card.className = 'item-card' + (selected ? ' selected' : '');
     card.innerHTML = `
-      <div style="font-size:10px; font-weight:800; color:${t.accent};">${t.weather}</div>
-      <div class="font-display" style="font-size:15px; margin:3px 0;">${t.name}</div>
-      <div style="font-size:11px; color:var(--muted);">${t.desc}</div>
-      <button class="btn-race ${selected ? 'btn-gold' : 'btn-dark'}" style="width:100%; margin-top:10px; padding:7px; font-size:11px;">
-        ${selected ? 'SELECTED CIRCUIT ✓' : 'SELECT TRACK'}
-      </button>
+      <div class="track-thumb">${trackSvg(t)}<span class="track-weather" style="color:${t.accent}">${t.weather}</span></div>
+      <div class="track-name font-display">${t.name}</div>
+      <div class="track-desc">${t.desc}</div>
+      <button type="button" class="btn btn-sm btn-block ${selected ? 'btn-gold' : 'btn-dark'}">${selected ? 'SELECTED CIRCUIT' : 'SELECT CIRCUIT'}</button>
     `;
     card.onclick = () => {
       audio.uiClick(true);
@@ -1763,6 +2416,16 @@ document.getElementById('btn-open-tracks').onclick = () => { audio.uiClick(); re
 document.getElementById('btn-close-tracks').onclick = () => { audio.uiClick(); document.getElementById('track-modal').classList.add('hidden'); };
 document.getElementById('btn-settings').onclick = () => { audio.uiClick(); document.getElementById('settings-modal').classList.remove('hidden'); };
 document.getElementById('btn-close-settings').onclick = () => { audio.uiClick(); document.getElementById('settings-modal').classList.add('hidden'); };
+document.getElementById('rival-card').onclick = () => { audio.uiClick(); renderRivalModal(); document.getElementById('rival-modal').classList.remove('hidden'); };
+document.getElementById('btn-close-rival').onclick = () => { audio.uiClick(); document.getElementById('rival-modal').classList.add('hidden'); };
+document.getElementById('btn-rival-challenge').onclick = () => { audio.uiClick(true); document.getElementById('rival-modal').classList.add('hidden'); startRace(); };
+document.getElementById('goals-list').addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('.goal-claim') : null;
+  if (!btn) return;
+  e.stopPropagation();
+  audio.uiClick();
+  claimGoal(btn.getAttribute('data-goal'));
+});
 document.getElementById('btn-quit-race').onclick = () => {
   race.active = false;
   stopCountdown();
@@ -1776,6 +2439,12 @@ document.getElementById('btn-continue').onclick = () => {
   audio.uiClick();
   document.getElementById('result-screen').classList.add('hidden');
   document.getElementById('main-menu').classList.remove('hidden');
+  syncTopUI();
+};
+document.getElementById('btn-race-again').onclick = () => {
+  audio.uiClick(true);
+  document.getElementById('result-screen').classList.add('hidden');
+  startRace();
 };
 
 function todayKey() {
@@ -1784,16 +2453,13 @@ function todayKey() {
 }
 function syncDailyButton() {
   const btn = document.getElementById('btn-daily');
+  const label = document.getElementById('btn-daily-label');
   if (!btn) return;
-  if (state.lastDaily === todayKey()) {
-    btn.textContent = '✓ +1,000 CLAIMED TODAY';
-    btn.disabled = true;
-    btn.style.opacity = '0.6';
-  } else {
-    btn.textContent = '🎁 DAILY BONUS';
-    btn.disabled = false;
-    btn.style.opacity = '';
-  }
+  const claimed = state.lastDaily === todayKey();
+  if (label) label.textContent = claimed ? 'CLAIMED TODAY' : 'DAILY BONUS';
+  else btn.textContent = claimed ? 'CLAIMED TODAY' : 'DAILY BONUS';
+  btn.disabled = claimed;
+  btn.style.opacity = claimed ? '0.6' : '';
 }
 document.getElementById('btn-daily').onclick = () => {
   if (state.lastDaily === todayKey()) return;
@@ -1805,10 +2471,11 @@ document.getElementById('btn-daily').onclick = () => {
   saveState();
 };
 
-document.getElementById('btn-lang').onclick = (e) => {
+document.getElementById('btn-lang').onclick = () => {
   audio.uiClick();
   state.lang = state.lang === 'HI' ? 'EN' : 'HI';
-  e.target.textContent = `🎙️ COMMENTARY: ${state.lang === 'HI' ? 'HINDI' : 'ENGLISH'}`;
+  const langLabel = document.getElementById('btn-lang-label');
+  if (langLabel) langLabel.textContent = state.lang === 'HI' ? 'HINDI' : 'ENGLISH';
   saveState();
 };
 
@@ -1837,7 +2504,7 @@ document.getElementById('btn-upg-tune').onclick = (e) => {
     state.tuneLevel++;
     audio.playCheer();
     syncTopUI();
-    e.target.textContent = state.tuneLevel >= 5 ? '⚡ MAX TUNE (LVL 5)' : `⚡ TUNE +1 (LVL ${state.tuneLevel})`;
+    e.currentTarget.textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
     saveState();
   }
 };
@@ -1852,7 +2519,7 @@ document.getElementById('vol-slider').oninput = (e) => {
 document.getElementById('btn-mute-toggle').onclick = (e) => {
   state.muted = !state.muted;
   audio.setVolume(state.volume);
-  e.target.textContent = state.muted ? '🔇 SOUND: MUTED' : '🔊 SOUND: ON';
+  e.currentTarget.textContent = state.muted ? 'SOUND: MUTED' : 'SOUND: ON';
   saveState();
 };
 document.getElementById('btn-test-voice').onclick = () => triggerCommentary('overtake', true);
@@ -1864,15 +2531,15 @@ document.getElementById('btn-reset-save').onclick = () => {
 
 // Apply saved progress/settings to the UI on boot
 (function applySavedUI() {
-  document.getElementById('btn-lang').textContent = `🎙️ COMMENTARY: ${state.lang === 'HI' ? 'HINDI' : 'ENGLISH'}`;
+  document.getElementById('btn-lang-label').textContent = state.lang === 'HI' ? 'HINDI' : 'ENGLISH';
   const volPct = Math.round(state.volume * 100);
   document.getElementById('vol-slider').value = volPct;
   document.getElementById('vol-label').textContent = `${volPct}%`;
-  document.getElementById('btn-mute-toggle').textContent = state.muted ? '🔇 SOUND: MUTED' : '🔊 SOUND: ON';
+  document.getElementById('btn-mute-toggle').textContent = state.muted ? 'SOUND: MUTED' : 'SOUND: ON';
   document.getElementById('btn-upg-rims').textContent = `RIMS: ${RIMS[state.rimIdx]}`;
   document.getElementById('btn-upg-spoiler').textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
   document.getElementById('btn-upg-exhaust').textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
-  document.getElementById('btn-upg-tune').textContent = state.tuneLevel >= 5 ? '⚡ MAX TUNE (LVL 5)' : `⚡ TUNE +1 (LVL ${state.tuneLevel})`;
+  document.getElementById('btn-upg-tune').textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
   syncDailyButton();
 })();
 

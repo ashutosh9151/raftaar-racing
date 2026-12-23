@@ -2,7 +2,7 @@
   "id": "./",
   "name": "RAFTAAR: Jahan Rukna Mana Hai",
   "short_name": "RAFTAAR",
-  "description": "High-octane 3D arcade racing game with Hindi + English commentary, 16 vehicles, 6 circuits and 6 game modes.",
+  "description": "High-octane 3D arcade racing game with Hindi + English commentary, 16 vehicles, 6 circuits, 6 game modes, daily goals and rival challenges.",
   "lang": "hi-IN",
   "dir": "ltr",
   "start_url": "./index.html",
