@@ -149,6 +149,10 @@
   .hero-panel { padding: 11px 12px 10px 13px; border-radius: 14px; position: relative; overflow: hidden; }
   .hero-panel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--gold), var(--crimson)); }
   .hero-name { font-size: clamp(17px, 1.4vw + 1.5vh, 25px); line-height: 1.05; margin: 3px 0 4px; color: #fff; background: linear-gradient(180deg, #ffffff, #ffd27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-name-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .power-chip { flex: none; display: flex; flex-direction: column; align-items: center; padding: 5px 9px; border-radius: 10px; background: linear-gradient(135deg, rgba(255,180,0,0.16), rgba(255,60,40,0.14)); border: 1px solid rgba(255,180,0,0.4); }
+  .power-num { font-size: 15px; font-weight: 900; color: var(--gold); line-height: 1; letter-spacing: 0.02em; }
+  .power-lbl { font-size: 7.5px; font-weight: 800; letter-spacing: 0.22em; color: var(--muted); margin-top: 2px; }
   .hero-track { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-bottom: 8px; min-width: 0; }
   .hero-track .ico { color: var(--xenon); font-size: 12px; }
   .hero-track strong { color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -252,6 +256,18 @@
   .swatch.selected { box-shadow: 0 0 0 2px #07090e, 0 0 0 4px var(--gold); transform: scale(1.06); }
   .cust-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
   .cust-grid .btn { justify-content: flex-start; }
+  /* Per-car upgrade rows */
+  .upgrade-rows { display: flex; flex-direction: column; gap: 7px; }
+  .upg-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; background: rgba(255,255,255,0.045); border: 1px solid var(--line); }
+  .upg-ico { width: 26px; height: 26px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #0a0d14; background: linear-gradient(135deg, #ffc233, #ff7a1a); }
+  .upg-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .upg-name { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--text); }
+  .upg-pips { display: flex; gap: 3px; }
+  .upg-pip { width: 16px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.14); }
+  .upg-pip.on { background: linear-gradient(90deg, #ffc233, #ff7a1a); box-shadow: 0 0 6px rgba(255,160,0,0.5); }
+  .upg-buy { flex: none; }
+  .upg-buy .btn { padding: 6px 9px; font-size: 10px; border-radius: 8px; }
+  .upg-stat-note { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em; }
   .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
   .garage-list-wrap { max-height: min(60vh, 520px); overflow-y: auto; padding-right: 2px; }
   .item-card {
@@ -619,7 +635,10 @@
   <div class="home-main">
     <section id="showroom-badge" class="hero-panel glass pointer-auto">
       <div class="eyebrow" id="menu-veh-type">HYPERCAR CLASS</div>
-      <div class="hero-name font-display" id="menu-veh-name">FALCON GT</div>
+      <div class="hero-name-row">
+        <div class="hero-name font-display" id="menu-veh-name">FALCON GT</div>
+        <div class="power-chip" title="Total car power (upgrades + tune)"><span class="power-num" id="menu-car-power">0.0</span><span class="power-lbl">POWER</span></div>
+      </div>
       <div class="hero-track"><svg class="ico"><use href="#i-map"></use></svg><span>Track:</span><strong id="menu-track-name">Mumbai Coastal Road</strong></div>
       <div class="hero-stats" id="menu-veh-stats"></div>
       <div class="hero-hint"><svg class="ico"><use href="#i-target"></use></svg>Drag the car to rotate 360°</div>
@@ -675,11 +694,20 @@
           <span class="eyebrow">NEON UNDERGLOW</span>
           <div id="neon-swatches" class="swatches"></div>
         </div>
+        <div class="cust-title">
+          <span class="eyebrow">PERFORMANCE TUNE (GLOBAL)</span>
+          <div class="cust-grid">
+            <button id="btn-upg-tune" class="btn btn-gold btn-sm btn-block" type="button">TUNE +1 (500) • LVL 1</button>
+          </div>
+        </div>
+        <div class="cust-title">
+          <span class="eyebrow" id="upg-car-name">CAR UPGRADES</span>
+          <div id="upgrade-rows" class="upgrade-rows"></div>
+        </div>
         <div class="cust-grid">
           <button id="btn-upg-rims" class="btn btn-dark btn-sm" type="button">RIMS: PRO</button>
           <button id="btn-upg-spoiler" class="btn btn-dark btn-sm" type="button">SPOILER: GT WING</button>
           <button id="btn-upg-exhaust" class="btn btn-dark btn-sm" type="button">EXHAUST: V12 ROAR</button>
-          <button id="btn-upg-tune" class="btn btn-gold btn-sm" type="button">TUNE +1 (500) • LVL 1</button>
         </div>
       </aside>
       <div class="garage-list-wrap">
@@ -870,6 +898,45 @@ const GOALS = [
   { id:'speed', label:'Touch 280 KM/H',    target:280, reward:600, icon:'i-speed', unit:' KM/H' }
 ];
 
+// --- PER-CAR UPGRADES (Engine / Turbo / Tires / NOS, 0..5 each) ---
+const UPGRADE_PARTS = [
+  { id: 'eng', name: 'ENGINE', stat: 'speed' },
+  { id: 'trb', name: 'TURBO', stat: 'accel' },
+  { id: 'tir', name: 'TIRES', stat: 'handling' },
+  { id: 'nos', name: 'NITRO', stat: 'nitro' }
+];
+const UPGRADE_MAX = 5;
+const UPGRADE_COSTS = [500, 900, 1400, 2000, 3000]; // cost to go Lvl0->1, 1->2, ... 4->5
+function upgradeCost(level) {
+  return UPGRADE_COSTS[Math.max(0, Math.min(UPGRADE_COSTS.length - 1, level))] || 3000;
+}
+function getUpgrades(vehId) {
+  const u = state.upgrades && state.upgrades[vehId];
+  const clean = { eng: 0, trb: 0, tir: 0, nos: 0 };
+  if (u && typeof u === 'object') {
+    for (const p of UPGRADE_PARTS) {
+      const v = Math.floor(Number(u[p.id]));
+      if (isFinite(v)) clean[p.id] = Math.max(0, Math.min(UPGRADE_MAX, v));
+    }
+  }
+  return clean;
+}
+function setUpgrade(vehId, partId, level) {
+  if (!state.upgrades) state.upgrades = {};
+  if (!state.upgrades[vehId] || typeof state.upgrades[vehId] !== 'object') state.upgrades[vehId] = {};
+  state.upgrades[vehId][partId] = Math.max(0, Math.min(UPGRADE_MAX, level));
+}
+// Total upgrade levels of a car (for card tag + power feel)
+function upgradeSum(vehId) {
+  const u = getUpgrades(vehId);
+  return u.eng + u.trb + u.tir + u.nos;
+}
+// Per-stat bonus from upgrades: +2 per level (max +10)
+function upgradeStatBonus(vehId) {
+  const u = getUpgrades(vehId);
+  return { speed: u.eng * 2, accel: u.trb * 2, handling: u.tir * 2, nitro: u.nos * 2 };
+}
+
 // --- RIVAL RACERS (VS card + challenge modal) ---
 const RIVALS = [
   { name:'Arjun "Blaze" Mehta', short:'AB', car:'venom_x',      color:'#ff7a1a', taunt:'Coastal road mera ghar hai — try to keep up!' },
@@ -908,6 +975,7 @@ const state = {
   spoilerIdx: 0,
   exhaustIdx: 0,
   tuneLevel: 1,
+  upgrades: {}, // per-vehicle: { vehId: { eng, trb, tir, nos } } 0..5
   lang: 'HI', // 'HI' or 'EN'
   muted: false,
   volume: 0.8,
@@ -916,11 +984,16 @@ const state = {
 };
 
 // --- SAVE / LOAD (localStorage) ---
-const SAVE_KEY = 'raftaar_save_v1';
-const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'lang', 'muted', 'volume', 'lastDaily', 'goals'];
+const SAVE_KEY = 'raftaar_save_v2';
+const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'upgrades', 'lang', 'muted', 'volume', 'lastDaily', 'goals'];
 
 function loadState() {
   try {
+    // Migration: purana v1 save (agar hai) pehle ek hi baar utha lo
+    try {
+      const legacy = localStorage.getItem('raftaar_save_v1');
+      if (legacy && !localStorage.getItem(SAVE_KEY)) localStorage.setItem(SAVE_KEY, legacy);
+    } catch (e) {}
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
@@ -943,6 +1016,21 @@ function loadState() {
     state.spoilerIdx = Math.floor(num(data.spoilerIdx, 0, 2, state.spoilerIdx));
     state.exhaustIdx = Math.floor(num(data.exhaustIdx, 0, 2, state.exhaustIdx));
     state.tuneLevel = Math.floor(num(data.tuneLevel, 1, 5, state.tuneLevel));
+    if (data.upgrades && typeof data.upgrades === 'object') {
+      const clean = {};
+      for (const vehId of Object.keys(data.upgrades)) {
+        if (typeof vehId !== 'string' || !VEHICLES.some(v => v.id === vehId)) continue;
+        const u = data.upgrades[vehId];
+        if (!u || typeof u !== 'object') continue;
+        const entry = {};
+        for (const p of UPGRADE_PARTS) {
+          const val = Math.floor(Number(u[p.id]));
+          if (isFinite(val)) entry[p.id] = Math.max(0, Math.min(UPGRADE_MAX, val));
+        }
+        clean[vehId] = entry;
+      }
+      state.upgrades = clean;
+    }
     if (data.lang === 'HI' || data.lang === 'EN') state.lang = data.lang;
     if (typeof data.muted === 'boolean') state.muted = data.muted;
     state.volume = num(data.volume, 0, 1, state.volume);
@@ -1478,9 +1566,10 @@ function update(dt) {
 
   const veh = getCurrentVehicle();
   const isBike = veh.type === 'BIKE';
-  const tuneBoost = (state.tuneLevel - 1) * 6;
+  const upg = upgradeStatBonus(veh.id);
+  const tuneBoost = (state.tuneLevel - 1) * 6 + upg.speed;
   const maxSpeed = 245 + veh.speed * 0.95 + tuneBoost + (race.nitroActive ? 58 : 0);
-  const accelRate = (isBike ? 92 : 76) + veh.accel * 0.45 + tuneBoost;
+  const accelRate = (isBike ? 92 : 76) + veh.accel * 0.45 + tuneBoost + upg.accel;
   const steerSpeed = ((isBike ? 1.55 : 1.75) + veh.handling * 0.008);
 
   if (race.countdown <= 0) {
@@ -1500,7 +1589,7 @@ function update(dt) {
     }
 
     const isDrifting = brake && race.speed > 90 && (left || right);
-    const turnFactor = (race.speed / 220) * steerSpeed * (isDrifting ? 1.32 : 1);
+    const turnFactor = (race.speed / 220) * steerSpeed * (isDrifting ? 1.32 : 1) * (1 + upg.handling * 0.01);
     if (left) race.x -= turnFactor * dt;
     if (right) race.x += turnFactor * dt;
 
@@ -1518,7 +1607,7 @@ function update(dt) {
         race.nitroActive = false;
       }
     } else {
-      race.nitro = Math.min(100, race.nitro + (isDrifting ? 16 : 6.5) * dt);
+      race.nitro = Math.min(100, race.nitro + (isDrifting ? 16 + upg.nitro * 0.8 : 6.5 + upg.nitro * 0.3) * dt);
     }
 
     // Jump ramp trigger every 600m
@@ -2158,12 +2247,23 @@ function renderGoals() {
 function playerStats() {
   const v = getCurrentVehicle();
   const tb = (state.tuneLevel - 1) * 2;
+  const up = upgradeStatBonus(v.id);
   return {
-    speed: Math.min(100, v.speed + tb),
-    accel: Math.min(100, v.accel + tb),
-    handling: Math.min(100, v.handling + tb),
-    nitro: Math.min(100, v.nitro + tb)
+    speed: Math.min(100, v.speed + tb + up.speed),
+    accel: Math.min(100, v.accel + tb + up.accel),
+    handling: Math.min(100, v.handling + tb + up.handling),
+    nitro: Math.min(100, v.nitro + tb + up.nitro)
   };
+}
+
+// Combined power score (jaise photo 3 ka "1750.9") — base + tune + upgrades
+function carPowerScore(vehId) {
+  const v = VEHICLES.find(x => x.id === vehId);
+  if (!v) return 0;
+  const up = upgradeStatBonus(vehId);
+  const tune = (state.tuneLevel - 1) * 2;
+  const total = v.speed + v.accel + v.handling + v.nitro + (up.speed + up.accel + up.handling + up.nitro) + tune * 4;
+  return Math.round(total * 4.4 * 10) / 10;
 }
 
 function renderHeroStats() {
@@ -2245,6 +2345,8 @@ function syncTopUI() {
   const veh = getCurrentVehicle();
   document.getElementById('menu-veh-type').textContent = veh.type === 'BIKE' ? 'SUPERBIKE CLASS • LEAN STEER' : 'HYPERCAR CLASS';
   document.getElementById('menu-veh-name').textContent = veh.name;
+  const powerEl = document.getElementById('menu-car-power');
+  if (powerEl) powerEl.textContent = carPowerScore(veh.id).toFixed(1);
   document.getElementById('menu-track-name').textContent = getCurrentTrack().name;
   renderHeroStats();
   renderModes();
@@ -2274,6 +2376,52 @@ function renderModes() {
     };
     grid.appendChild(btn);
   }
+}
+
+function renderUpgrades() {
+  const wrap = document.getElementById('upgrade-rows');
+  if (!wrap) return;
+  const veh = getCurrentVehicle();
+  const owned = state.owned.includes(veh.id);
+  const nameEl = document.getElementById('upg-car-name');
+  if (nameEl) nameEl.textContent = `${veh.name.toUpperCase()} UPGRADES`;
+  wrap.innerHTML = '';
+  if (!owned) {
+    wrap.innerHTML = `<div class="upg-stat-note">UNLOCK THIS VEHICLE TO INSTALL UPGRADES</div>`;
+    return;
+  }
+  const up = getUpgrades(veh.id);
+  UPGRADE_PARTS.forEach(p => {
+    const lvl = up[p.id];
+    const maxed = lvl >= UPGRADE_MAX;
+    const cost = upgradeCost(lvl);
+    const affordable = state.coins >= cost;
+    const pips = Array.from({ length: UPGRADE_MAX }, (_, i) => `<span class="upg-pip${i < lvl ? ' on' : ''}"></span>`).join('');
+    const row = document.createElement('div');
+    row.className = 'upg-row';
+    row.innerHTML = `
+      <span class="upg-ico">${p.name[0]}</span>
+      <div class="upg-info">
+        <span class="upg-name">${p.name} <span class="upg-stat-note">+${lvl * 2} ${p.stat.toUpperCase()}</span></span>
+        <span class="upg-pips">${pips}</span>
+      </div>
+      <span class="upg-buy">
+        <button type="button" class="btn ${maxed ? 'btn-dark' : (affordable ? 'btn-gold' : 'btn-dark')} btn-sm" ${maxed || !affordable ? 'disabled' : ''}>
+          ${maxed ? 'MAX' : cost.toLocaleString()}
+        </button>
+      </span>`;
+    row.querySelector('button').onclick = () => {
+      if (maxed || state.coins < cost) return;
+      state.coins -= cost;
+      setUpgrade(veh.id, p.id, lvl + 1);
+      audio.playCheer();
+      syncTopUI();
+      saveState();
+      renderUpgrades();
+      renderHeroStats();
+    };
+    wrap.appendChild(row);
+  });
 }
 
 function renderGarage() {
@@ -2313,17 +2461,22 @@ function renderGarage() {
     const action = owned
       ? (selected ? 'EQUIPPED' : 'SELECT')
       : (locked ? `LOCKED • LVL ${v.unlockLvl}` : `UNLOCK • ${v.price.toLocaleString()}`);
+    const upgB = owned ? upgradeStatBonus(v.id) : { speed: 0, accel: 0, handling: 0, nitro: 0 };
+    const effSpd = Math.min(100, v.speed + upgB.speed);
+    const effAcc = Math.min(100, v.accel + upgB.accel);
+    const effHnd = Math.min(100, v.handling + upgB.handling);
+    const effNos = Math.min(100, v.nitro + upgB.nitro);
     card.innerHTML = `
       <div class="veh-top">
         <span class="veh-thumb" style="--c:${v.color}"><svg class="ico"><use href="#${v.type === 'BIKE' ? 'i-bike' : 'i-car'}"></use></svg></span>
         <div class="veh-id"><b class="font-display">${v.name}</b><span>${v.type} • LVL ${v.unlockLvl}</span></div>
-        ${owned ? '<span class="veh-tag">OWNED</span>' : ''}
+        ${owned ? `<span class="veh-tag">OWNED${upgradeSum(v.id) ? ' • UPG ' + upgradeSum(v.id) : ''}</span>` : ''}
       </div>
       <div class="veh-stats">
-        <div class="vstat"><span>SPD</span><div class="stat-bar"><i style="width:${v.speed}%"></i></div></div>
-        <div class="vstat"><span>ACC</span><div class="stat-bar"><i style="width:${v.accel}%"></i></div></div>
-        <div class="vstat"><span>HND</span><div class="stat-bar"><i style="width:${v.handling}%"></i></div></div>
-        <div class="vstat"><span>NOS</span><div class="stat-bar"><i style="width:${v.nitro}%"></i></div></div>
+        <div class="vstat"><span>SPD</span><div class="stat-bar"><i style="width:${effSpd}%"></i></div></div>
+        <div class="vstat"><span>ACC</span><div class="stat-bar"><i style="width:${effAcc}%"></i></div></div>
+        <div class="vstat"><span>HND</span><div class="stat-bar"><i style="width:${effHnd}%"></i></div></div>
+        <div class="vstat"><span>NOS</span><div class="stat-bar"><i style="width:${effNos}%"></i></div></div>
       </div>
       <button type="button" class="btn btn-sm btn-block ${owned ? (selected ? 'btn-gold' : 'btn-dark') : (locked ? 'btn-dark' : 'btn-crimson')}">${action}</button>
     `;
@@ -2344,6 +2497,8 @@ function renderGarage() {
       saveState();
       syncTopUI();
       renderGarage();
+      renderUpgrades();
+      renderHeroStats();
     };
     list.appendChild(card);
   });
@@ -2410,7 +2565,7 @@ document.getElementById('loading-screen').onclick = () => { if (loadPct >= 100) 
 
 // Menu Button Bindings
 document.getElementById('btn-launch-race').onclick = startRace;
-document.getElementById('btn-open-garage').onclick = () => { audio.uiClick(); renderGarage(); document.getElementById('garage-modal').classList.remove('hidden'); };
+document.getElementById('btn-open-garage').onclick = () => { audio.uiClick(); renderGarage(); renderUpgrades(); document.getElementById('garage-modal').classList.remove('hidden'); };
 document.getElementById('btn-close-garage').onclick = () => { audio.uiClick(); document.getElementById('garage-modal').classList.add('hidden'); };
 document.getElementById('btn-open-tracks').onclick = () => { audio.uiClick(); renderTracks(); document.getElementById('track-modal').classList.remove('hidden'); };
 document.getElementById('btn-close-tracks').onclick = () => { audio.uiClick(); document.getElementById('track-modal').classList.add('hidden'); };
@@ -2506,6 +2661,8 @@ document.getElementById('btn-upg-tune').onclick = (e) => {
     syncTopUI();
     e.currentTarget.textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
     saveState();
+    renderUpgrades();
+    renderHeroStats();
   }
 };
 
@@ -2525,7 +2682,7 @@ document.getElementById('btn-mute-toggle').onclick = (e) => {
 document.getElementById('btn-test-voice').onclick = () => triggerCommentary('overtake', true);
 document.getElementById('btn-reset-save').onclick = () => {
   if (!window.confirm('Reset all progress (coins, cars, level, settings)?')) return;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('raftaar_save_v1'); } catch (e) {}
   window.location.reload();
 };
 

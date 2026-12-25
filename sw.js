@@ -1,5 +1,5 @@
 /* RAFTAAR: Jahan Rukna Mana Hai - Service Worker (offline PWA support) */
-const CACHE_NAME = 'raftaar-racing-v3';
+const CACHE_NAME = 'raftaar-racing-v4';
 
 // Resolve paths relative to the SW scope (works on GitHub Pages sub-paths like /raftaar-racing/)
 function scopeUrl(path) {
