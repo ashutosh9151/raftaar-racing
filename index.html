@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="RAFTAAR" />
 <meta name="application-name" content="RAFTAAR" />
 <link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="./assets/fonts/fonts.css" />
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 <style>
@@ -36,11 +37,12 @@
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 13px; line-height: 1.25;
+    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px; line-height: 1.25;
     overscroll-behavior: none; -webkit-touch-callout: none;
   }
-  .font-display { font-family: "Arial Black", Impact, "Segoe UI", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+  .font-display { font-family: 'Russo One', "Arial Black", Impact, "Segoe UI", sans-serif; letter-spacing: 0.025em; text-transform: uppercase; font-weight: 400; }
   canvas#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
   button { font-family: inherit; }
   .hidden { display: none !important; }
@@ -55,9 +57,10 @@
 
   /* ===== Glass + buttons ===== */
   .glass {
-    background: linear-gradient(180deg, rgba(18, 24, 40, 0.88), rgba(8, 11, 19, 0.92));
+    background: linear-gradient(180deg, rgba(20, 27, 45, 0.90), rgba(8, 11, 19, 0.93));
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--line); box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow);
   }
   .glass-crimson {
     background: linear-gradient(180deg, rgba(30, 12, 20, 0.9), rgba(12, 8, 12, 0.92));
@@ -87,7 +90,10 @@
   /* ===== Loading screen ===== */
   #loading-screen {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at 50% 40%, #191e30 0%, #07090e 75%);
+    background:
+      radial-gradient(ellipse 60% 35% at 50% 42%, rgba(255, 140, 20, 0.12), transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(0, 212, 255, 0.10), transparent 75%),
+      radial-gradient(circle at 50% 40%, #1a2138 0%, #07090e 75%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 20px; text-align: center;
   }
@@ -99,7 +105,9 @@
     filter: drop-shadow(0 0 24px rgba(255, 174, 0, 0.45));
     margin-top: 2px;
   }
-  .boot-sub { font-size: 13px; letter-spacing: 0.22em; color: #d4dcef; margin-top: 2px; font-weight: 700; }
+  .boot-logo { margin: 4px 0 0; line-height: 0; }
+  .boot-logo img { width: min(400px, 78vw); height: auto; display: block; filter: drop-shadow(0 6px 26px rgba(255, 150, 0, 0.32)); }
+  .boot-sub { font-size: 11px; letter-spacing: 0.20em; color: #b9c8e6; margin-top: 4px; font-weight: 700; }
   .bar-wrap {
     width: min(420px, 86vw); height: 8px; background: rgba(255, 255, 255, 0.1);
     border-radius: 999px; overflow: hidden; margin: 16px 0 9px;
@@ -295,9 +303,10 @@
 
   /* Tracks */
   .track-grid { grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); }
-  .track-thumb { position: relative; height: 88px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.3)); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .track-svg { width: 100%; height: 100%; max-width: 140px; }
-  .track-weather { position: absolute; left: 6px; top: 6px; font-size: 8px; font-weight: 900; letter-spacing: 0.1em; background: rgba(0, 0, 0, 0.55); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
+  .track-thumb { position: relative; height: 88px; border-radius: 10px; background-color: #0d1424; background-size: cover; background-position: center; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .track-thumb::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 8, 16, 0.45), rgba(5, 8, 16, 0.78)); }
+  .track-svg { position: relative; width: 100%; height: 100%; max-width: 140px; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85)); }
+  .track-weather { position: absolute; left: 6px; top: 6px; z-index: 1; font-size: 8px; font-weight: 900; letter-spacing: 0.1em; background: rgba(0, 0, 0, 0.65); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
   .track-name { font-size: 12.5px; }
   .track-desc { font-size: 10px; color: var(--muted); line-height: 1.3; }
 
@@ -603,8 +612,8 @@
 <!-- 1. LOADING SCREEN -->
 <div id="loading-screen">
   <div class="boot-tag">STUDIO MOTORSPORT EDITION</div>
-  <h1 class="font-display logo-glow">RAFTAAR</h1>
-  <div class="boot-sub">JAHAN RUKNA MANA HAI</div>
+  <h1 class="boot-logo"><img src="./assets/img/logo-wordmark.svg" alt="RAFTAAR — Jahan Rukna Mana Hai" /></h1>
+  <div class="boot-sub">3D ARCADE RACING • 16 MACHINES • 6 CIRCUITS</div>
   <div class="bar-wrap"><div id="loading-bar" class="bar-fill"></div></div>
   <div id="loading-status">RAFTAAR LOADING... TUNING ENGINE... <span id="loading-pct">0%</span> | RPM: <span id="loading-rpm">1,200</span></div>
   <button id="btn-ignite" class="btn btn-gold font-display hidden">IGNITE ENGINE &amp; ENTER</button>
@@ -842,6 +851,14 @@
     </div>
   </div>
 </div>
+
+<!-- Detailed 3D vehicle models (Three.js r149 + GLB/Draco + offscreen compositor) -->
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/GLTFLoader.js"></script>
+<script src="./vendor/DRACOLoader.js"></script>
+<script src="./js/glb-car.js"></script>
+<script src="./js/cars3d.js"></script>
+<script src="./js/vehicle-renderer.js"></script>
 
 <script>
 /* ============================================================================
@@ -1336,6 +1353,11 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerup', () => { draggingShowroom = false; });
 window.addEventListener('pointercancel', () => { draggingShowroom = false; });
+// Clear cached 3D sprites when the detailed GLB car finishes loading;
+// the main loop redraws the showroom on the next frame.
+window.onVehicleAssetsReady = function () {
+  if (window.VehicleRenderer) window.VehicleRenderer.clearCache();
+};
 
 function getCurrentVehicle() {
   return VEHICLES.find(v => v.id === state.selectedVeh) || VEHICLES[0];
@@ -1747,9 +1769,9 @@ function drawShowroom() {
   const veh = getCurrentVehicle();
 
   // Studio dark gradient backdrop
-  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
-  bg.addColorStop(0, '#1c2336');
-  bg.addColorStop(0.55, '#0b0e17');
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.40, 20, W * 0.5, H * 0.52, Math.max(W, H) * 0.78);
+  bg.addColorStop(0, '#2a3552');
+  bg.addColorStop(0.45, '#121826');
   bg.addColorStop(1, '#05070c');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
@@ -1805,8 +1827,9 @@ function drawShowroom() {
   }
 
   // Draw 3D Projected Supercar or Superbike on Turntable (scales down on short landscape screens)
-  const carScale = Math.max(0.84, Math.min(1.3, H / 520 + 0.28));
-  draw3DVehicle(cx, cy - 10, carScale, showroomAngle, state.paint, state.neon, veh.type === 'BIKE', 0, false);
+  const carScale = Math.max(0.98, Math.min(1.55, H / 470 + 0.30));
+  draw3DVehicle(cx, cy - 6, carScale, showroomAngle, state.paint, state.neon, veh.type === 'BIKE', 0, false,
+    { vehId: veh.id, showroom: true, rimIdx: state.rimIdx, spoilerIdx: state.spoilerIdx, exhaustIdx: state.exhaustIdx });
 
   // Subtle ambient studio smoke particles
   const t = performance.now() * 0.001;
@@ -1820,7 +1843,17 @@ function drawShowroom() {
   }
 }
 
-function draw3DVehicle(cx, cy, scale, angle, bodyColor, neonColor, isBike, lean = 0, isPolice = false) {
+function draw3DVehicle(cx, cy, scale, angle, bodyColor, neonColor, isBike, lean = 0, isPolice = false, meta) {
+  if (window.VehicleRenderer && window.VehicleRenderer.draw(ctx, {
+    cx, cy, scale, angle, bodyColor, neonColor, isBike, lean, isPolice,
+    vehId: meta && meta.vehId, seed: meta && meta.seed, showroom: meta && meta.showroom,
+    rimIdx: meta && meta.rimIdx, spoilerIdx: meta && meta.spoilerIdx, exhaustIdx: meta && meta.exhaustIdx,
+    nitro: meta && meta.nitro
+  })) return;
+  draw2DVehicle(cx, cy, scale, angle, bodyColor, neonColor, isBike, lean, isPolice);
+}
+
+function draw2DVehicle(cx, cy, scale, angle, bodyColor, neonColor, isBike, lean = 0, isPolice = false) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
@@ -1959,63 +1992,87 @@ function drawRace() {
   // Sky Gradient
   const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
   sky.addColorStop(0, track.skyTop);
-  sky.addColorStop(1, track.skyBot);
+  sky.addColorStop(0.65, track.skyBot);
+  sky.addColorStop(1, '#1a2233');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, horizonY);
+  // Sun/glow
+  const sun = ctx.createRadialGradient(W*0.72, horizonY*0.35, 10, W*0.72, horizonY*0.35, 140);
+  sun.addColorStop(0, 'rgba(255,244,214,0.55)');
+  sun.addColorStop(0.35, 'rgba(255,170,80,0.18)');
+  sun.addColorStop(1, 'rgba(255,120,40,0)');
+  ctx.fillStyle = sun; ctx.fillRect(0,0,W,horizonY);
 
-  // Skyline / Mountains / City Silhouettes
+  // Distant mountains
   const curveShift = Math.sin(race.z * 0.004) * 140;
-  ctx.fillStyle = 'rgba(8, 12, 22, 0.72)';
-  for (let i = -2; i < 14; i++) {
-    const bx = ((i * 110 - curveShift * 0.4) % (W + 220)) - 110;
-    const bh = 36 + ((i * 37) % 75);
-    ctx.fillRect(bx, horizonY - bh, 82, bh);
-    // Lit windows for neon tracks
-    if (track.weather.includes('NEON') || track.id === 'mumbai') {
-      ctx.fillStyle = i % 2 === 0 ? track.accent + '66' : '#ffae0055';
-      ctx.fillRect(bx + 12, horizonY - bh + 12, 10, bh - 20);
-      ctx.fillStyle = 'rgba(8, 12, 22, 0.72)';
+  ctx.fillStyle = 'rgba(18, 26, 42, 0.95)';
+  ctx.beginPath(); ctx.moveTo(0,horizonY);
+  for (let x=0;x<=W;x+=40){ const y=horizonY-55-Math.sin((x+curveShift*0.2)*0.01)*28-Math.cos((x+curveShift*0.15)*0.025)*18; ctx.lineTo(x,y); }
+  ctx.lineTo(W,horizonY); ctx.closePath(); ctx.fill();
+
+  // Skyline / City Silhouettes
+  for (let i = -2; i < 16; i++) {
+    const bx = ((i * 110 - curveShift * 0.4) % (W + 260)) - 130;
+    const bh = 40 + ((i * 37) % 90);
+    const bw = 70 + ((i*19)%40);
+    ctx.fillStyle = 'rgba(10, 14, 24, 0.92)';
+    ctx.fillRect(bx, horizonY - bh, bw, bh);
+    // windows
+    const win = (track.weather.includes('NEON') || track.id === 'mumbai' || track.id === 'dubai');
+    for(let wy=horizonY-bh+10; wy<horizonY-8; wy+=14){
+      for(let wx=bx+8; wx<bx+bw-8; wx+=14){
+        const on = ((i*13 + Math.floor(wy)*7 + Math.floor(wx)) % 5) !== 0;
+        ctx.fillStyle = on ? (win ? (i%2===0?track.accent+'88':'#ffd36a66') : 'rgba(255,236,170,0.22)') : 'rgba(20,24,34,0.6)';
+        ctx.fillRect(wx, wy, 6, 8);
+      }
     }
   }
 
   // Ground Plane
-  ctx.fillStyle = '#0a0d14';
+  const ground = ctx.createLinearGradient(0,horizonY,0,H);
+  ground.addColorStop(0,'#1a2a1c'); ground.addColorStop(1,'#08110b');
+  ctx.fillStyle = ground;
   ctx.fillRect(0, horizonY, W, H - horizonY);
 
-  // Pseudo-3D Road Strips
-  const strips = 90;
+  // Pseudo-3D Road Strips (higher contrast, clearer surface)
+  const strips = 110;
   const roadTopW = W * 0.11;
-  const roadBotW = W * 0.92;
+  const roadBotW = W * 0.96;
   const steerOffset = -race.x * (W * 0.28);
 
   for (let i = 0; i < strips; i++) {
     const t1 = i / strips;
     const t2 = (i + 1) / strips;
-    const y1 = horizonY + Math.pow(t1, 1.55) * (H - horizonY);
-    const y2 = horizonY + Math.pow(t2, 1.55) * (H - horizonY);
+    const y1 = horizonY + Math.pow(t1, 1.65) * (H - horizonY);
+    const y2 = horizonY + Math.pow(t2, 1.65) * (H - horizonY);
 
-    const curve1 = Math.sin(race.z * 0.004 + (1 - t1) * 2.2) * 110 * (1 - t1);
-    const curve2 = Math.sin(race.z * 0.004 + (1 - t2) * 2.2) * 110 * (1 - t2);
+    const curve1 = Math.sin(race.z * 0.004 + (1 - t1) * 2.2) * 120 * (1 - t1);
+    const curve2 = Math.sin(race.z * 0.004 + (1 - t2) * 2.2) * 120 * (1 - t2);
 
     const cx1 = W * 0.5 + curve1 + steerOffset * t1;
     const cx2 = W * 0.5 + curve2 + steerOffset * t2;
     const w1 = roadTopW + (roadBotW - roadTopW) * t1;
     const w2 = roadTopW + (roadBotW - roadTopW) * t2;
 
-    const stripePhase = Math.floor((race.z * 0.14) + (1 - t1) * 18) % 2 === 0;
+    const stripePhase = Math.floor((race.z * 0.16) + (1 - t1) * 20) % 2 === 0;
 
-    // Rumble Curbs
-    ctx.fillStyle = stripePhase ? track.stripe : '#1f2937';
+    // Grass/shoulder
+    ctx.fillStyle = stripePhase ? '#113018' : '#0d2614';
+    ctx.fillRect(0, y1, W, y2 - y1 + 1);
+
+    // Rumble curbs
+    ctx.fillStyle = stripePhase ? track.stripe : '#e6edf5';
     ctx.beginPath();
-    ctx.moveTo(cx1 - w1 * 0.56, y1);
-    ctx.lineTo(cx1 + w1 * 0.56, y1);
-    ctx.lineTo(cx2 + w2 * 0.56, y2);
-    ctx.lineTo(cx2 - w2 * 0.56, y2);
+    ctx.moveTo(cx1 - w1 * 0.58, y1);
+    ctx.lineTo(cx1 + w1 * 0.58, y1);
+    ctx.lineTo(cx2 + w2 * 0.58, y2);
+    ctx.lineTo(cx2 - w2 * 0.58, y2);
     ctx.closePath();
     ctx.fill();
 
-    // Asphalt Surface
-    ctx.fillStyle = stripePhase ? track.road : '#111622';
+    // Asphalt surface with subtle depth shading
+    const shade = stripePhase ? 28 : 18;
+    ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 12) + ')';
     ctx.beginPath();
     ctx.moveTo(cx1 - w1 * 0.5, y1);
     ctx.lineTo(cx1 + w1 * 0.5, y1);
@@ -2024,12 +2081,22 @@ function drawRace() {
     ctx.closePath();
     ctx.fill();
 
-    // Lane Dividers
+    // Lane dividers
     if (stripePhase) {
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillRect(cx1 - w1 * 0.17, y1, 3 * t1 + 1, y2 - y1 + 1);
-      ctx.fillRect(cx1 + w1 * 0.17, y1, 3 * t1 + 1, y2 - y1 + 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      const lw = Math.max(1.2, 3.2 * t1);
+      ctx.fillRect(cx1 - w1 * 0.17, y1, lw, y2 - y1 + 1);
+      ctx.fillRect(cx1 + w1 * 0.17, y1, lw, y2 - y1 + 1);
+      ctx.fillRect(cx1 - lw * 0.5, y1, lw, y2 - y1 + 1);
     }
+
+    // Edge highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx1 - w1 * 0.5, y1); ctx.lineTo(cx2 - w2 * 0.5, y2);
+    ctx.moveTo(cx1 + w1 * 0.5, y1); ctx.lineTo(cx2 + w2 * 0.5, y2);
+    ctx.stroke();
   }
 
   // Render Rivals & Police Cars sorted back-to-front
@@ -2044,7 +2111,8 @@ function drawRace() {
     const roadWAtDepth = roadTopW + (roadBotW - roadTopW) * depth;
     const curveAtDepth = Math.sin(race.z * 0.004 + (1 - depth) * 2.2) * 110 * (1 - depth);
     const rx = W * 0.5 + curveAtDepth + steerOffset * depth + r.x * (roadWAtDepth * 0.42);
-    draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, 0, r.isPolice);
+    draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, 0, r.isPolice,
+      { seed: r.id, rimIdx: 1 });
 
     // Floating position tag above each opponent (1st / 2nd / 3rd ...)
     if (!r.isPolice && state.selectedMode !== 'timetrial' && relZ < 175 && depth > 0.2) {
@@ -2083,7 +2151,8 @@ function drawRace() {
   const steerLean = ((keys['a'] || keys['arrowleft']) ? -1 : 0) + ((keys['d'] || keys['arrowright']) ? 1 : 0);
   const leanAngle = veh.type === 'BIKE' ? steerLean * 0.28 : steerLean * 0.05;
   const playerY = H * 0.84 - race.airY * 6;
-  draw3DVehicle(W * 0.5, playerY, 1.25, 0, state.paint, state.neon, veh.type === 'BIKE', leanAngle, false);
+  draw3DVehicle(W * 0.5, playerY, 1.55, 0, state.paint, state.neon, veh.type === 'BIKE', leanAngle, false,
+    { vehId: veh.id, rimIdx: state.rimIdx, spoilerIdx: state.spoilerIdx, exhaustIdx: state.exhaustIdx, nitro: race.nitroActive });
 
   // Weather Particles (Rain / Snow / Dust)
   if (track.weather !== 'CLEAR') {
@@ -2523,7 +2592,7 @@ function renderTracks() {
     const card = document.createElement('div');
     card.className = 'item-card' + (selected ? ' selected' : '');
     card.innerHTML = `
-      <div class="track-thumb">${trackSvg(t)}<span class="track-weather" style="color:${t.accent}">${t.weather}</span></div>
+      <div class="track-thumb" style="background-image:url('./assets/img/tracks/${t.id}.png')">${trackSvg(t)}<span class="track-weather" style="color:${t.accent}">${t.weather}</span></div>
       <div class="track-name font-display">${t.name}</div>
       <div class="track-desc">${t.desc}</div>
       <button type="button" class="btn btn-sm btn-block ${selected ? 'btn-gold' : 'btn-dark'}">${selected ? 'SELECTED CIRCUIT' : 'SELECT CIRCUIT'}</button>

@@ -1,5 +1,5 @@
 /* RAFTAAR: Jahan Rukna Mana Hai - Service Worker (offline PWA support) */
-const CACHE_NAME = 'raftaar-racing-v4';
+const CACHE_NAME = 'raftaar-racing-v7';
 
 // Resolve paths relative to the SW scope (works on GitHub Pages sub-paths like /raftaar-racing/)
 function scopeUrl(path) {
@@ -16,7 +16,22 @@ self.addEventListener('install', (event) => {
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
     './icons/apple-touch-icon.png',
-    './icons/favicon.png'
+    './icons/favicon.png',
+    './vendor/three.min.js',
+    './vendor/GLTFLoader.js',
+    './vendor/DRACOLoader.js',
+    './vendor/draco/draco_wasm_wrapper.js',
+    './vendor/draco/draco_decoder.wasm',
+    './vendor/draco/draco_decoder.js',
+    './js/glb-car.js',
+    './js/cars3d.js',
+    './js/vehicle-renderer.js',
+    './assets/models/ferrari.glb',
+    './assets/fonts/fonts.css',
+    './assets/fonts/rajdhani-600.woff2',
+    './assets/fonts/rajdhani-700.woff2',
+    './assets/fonts/russo-one.woff2',
+    './assets/img/logo-wordmark.svg'
   ].map(scopeUrl);
 
   event.waitUntil(
