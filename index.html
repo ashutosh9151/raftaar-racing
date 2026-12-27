@@ -453,6 +453,15 @@
   .gas-btn { width: 66px; height: 66px; border-radius: 50%; background: rgba(20, 120, 70, 0.52); border-color: rgba(110, 240, 170, 0.45); }
   .gas-btn .ico { width: 22px; height: 22px; }
   .shake { animation: screenShake 0.14s infinite; }
+  .offroad-warning {
+    position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(180, 24, 38, 0.82); border: 1px solid rgba(255, 120, 130, 0.6);
+    color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.04em;
+    text-align: center; z-index: 60; pointer-events: none;
+    animation: offroadPulse 0.5s infinite alternate;
+  }
+  @keyframes offroadPulse { from { opacity: 0.75; } to { opacity: 1; } }
   @keyframes screenShake {
     0% { transform: translate(0, 0); } 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -2px); }
     75% { transform: translate(-2px, -2px); } 100% { transform: translate(2px, 2px); }
@@ -807,6 +816,9 @@
     </div>
   </div>
 
+  <!-- Off-road warning -->
+  <div id="offroad-warning" class="offroad-warning hidden">⚠️ OFF ROAD! ROAD PAR WAPAS AAYEIN</div>
+
   <!-- Live Commentary Ticker -->
   <div id="commentary-banner">3... 2... 1... JAAAO! Shuruaat ho gayi hai!</div>
 
@@ -975,6 +987,30 @@ const TRACK_SHAPES = {
   tokyo:  [[20,30],[50,15],[82,30],[80,62],[55,80],[48,50],[30,70],[18,55]],
   dubai:  [[10,40],[40,18],[88,20],[90,42],[52,50],[86,62],[82,84],[28,82]]
 };
+
+// --- TRACK CURVES (real physics: normalized position 0..1 -> curvature -1..1)
+// +1 = long right sweep, -1 = hard left, 0 = straight. Player fights centrifugal force in corners.
+const TRACK_CURVES = {
+  mumbai: [[0.00,0],[0.08,-0.5],[0.16,-0.85],[0.24,-0.4],[0.30,0],[0.42,0.6],[0.52,0.9],[0.62,0.5],[0.68,0],[0.78,-0.7],[0.88,-0.9],[0.95,-0.3],[1.00,0]],
+  delhi:  [[0.00,0],[0.10,0.8],[0.20,0.9],[0.30,0.3],[0.36,-0.6],[0.44,-0.9],[0.54,-0.4],[0.60,0],[0.70,0.7],[0.82,0.9],[0.92,0.2],[1.00,0]],
+  ladakh: [[0.00,0],[0.07,-0.8],[0.14,-0.9],[0.22,-0.3],[0.30,0.5],[0.40,0.85],[0.50,0.9],[0.58,0.4],[0.64,-0.5],[0.74,-0.85],[0.84,-0.6],[0.92,0],[1.00,0]],
+  jaipur: [[0.00,0],[0.12,0.4],[0.24,0.7],[0.34,0.9],[0.46,0.6],[0.56,0.1],[0.64,-0.5],[0.76,-0.8],[0.88,-0.9],[0.96,-0.4],[1.00,0]],
+  tokyo:  [[0.00,0],[0.06,-0.9],[0.12,-0.7],[0.18,0.4],[0.26,0.9],[0.34,0.8],[0.42,-0.3],[0.50,-0.85],[0.58,-0.9],[0.66,0.3],[0.74,0.85],[0.84,0.7],[0.92,-0.5],[1.00,0]],
+  dubai:  [[0.00,0],[0.18,0],[0.30,0.3],[0.42,0.6],[0.54,0.5],[0.62,0],[0.72,-0.4],[0.84,-0.6],[0.94,-0.2],[1.00,0]] // long straight for 340 km/h
+};
+// Sample curvature at a track position (0..1). Each entry holds for its segment, smoothed by lerp.
+function trackCurveAt(trackId, t) {
+  const pts = TRACK_CURVES[trackId] || TRACK_CURVES.mumbai;
+  const tt = (((t % 1) + 1) % 1);
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (tt >= pts[i][0] && tt <= pts[i + 1][0]) {
+      const span = pts[i + 1][0] - pts[i][0] || 1;
+      const k = (tt - pts[i][0]) / span;
+      return pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k;
+    }
+  }
+  return 0;
+}
 
 // --- PLAYER STATE ---
 const state = {
@@ -1299,6 +1335,10 @@ const LINES = {
   finish: {
     HI: 'Jeet gaye! RAFTAAR ke Legend ban gaye aap!',
     EN: 'Checkered Flag! You are a true RAFTAAR Legend!'
+  },
+  offroad: {
+    HI: 'Off road! Road par wapas aao, speed gir rahi hai!',
+    EN: 'Off the road! Get back on the asphalt, you are losing speed!'
   }
 };
 
@@ -1376,6 +1416,9 @@ const race = {
   lap: 1,
   totalLaps: 3,
   lapLength: 2400,
+  curve: 0,        // current road curvature at player position (from TRACK_CURVES)
+  offroad: false,  // true when player is on the shoulder/grass
+  offroadT: 0,     // how long we've been off-road (for HUD warning)
   nitro: 100,
   nitroActive: false,
   damage: 0,
@@ -1460,6 +1503,9 @@ function startRace() {
   race.x = 0;
   race.z = 0;
   race.lap = 1;
+  race.curve = 0;
+  race.offroad = false;
+  race.offroadT = 0;
   race.totalLaps = state.selectedMode === 'timetrial' ? 2 : 3;
   race.nitro = 100;
   race.nitroActive = false;
@@ -1615,10 +1661,34 @@ function update(dt) {
     if (left) race.x -= turnFactor * dt;
     if (right) race.x += turnFactor * dt;
 
-    // Road boundary clamp & sparks
-    if (Math.abs(race.x) > 0.95) {
-      race.x = Math.sign(race.x) * 0.95;
-      race.speed *= 0.985;
+    // --- REAL TRACK PHYSICS (Phase 1) ---
+    // Road curvature at player position from the track's curve profile.
+    const trackObj = getCurrentTrack();
+    const trackT = race.z / race.lapLength;
+    race.curve = trackCurveAt(trackObj.id, trackT);
+    // Centrifugal drift: in a right-hand bend (+curve) the car is pulled to the left (outside of corner),
+    // in a left-hand bend (-curve) pulled to the right. Faster = stronger pull.
+    const driftForce = race.curve * (race.speed / 260) * (race.speed / 260) * 0.55;
+    if (race.airY < 1.2) race.x -= driftForce * dt;
+
+    // Road edge: |x| <= 0.95 is the asphalt. Beyond that is the shoulder (off-road).
+    // Hard wall at the outer limit so you can never drive into the void.
+    if (Math.abs(race.x) > 1.08) {
+      race.x = Math.sign(race.x) * 1.08;
+    }
+    // Rumble strip / curb (just inside the edge): slight drag
+    if (Math.abs(race.x) > 0.86 && Math.abs(race.x) <= 0.95 && race.speed > 60) {
+      race.speed *= 1 - 0.25 * dt;
+    }
+    // Off-road (shoulder/grass beyond the road edge): heavy slowdown + warning
+    const wasOffroad = race.offroad;
+    race.offroad = Math.abs(race.x) > 0.95;
+    if (race.offroad) {
+      race.offroadT += dt;
+      race.speed = Math.max(0, race.speed - 85 * dt);
+      if (!wasOffroad) triggerCommentary('offroad');
+    } else {
+      race.offroadT = 0;
     }
 
     // Nitro consumption & recharge
@@ -1747,6 +1817,8 @@ function update(dt) {
 
   const distEl = document.getElementById('dist-val');
   if (distEl) distEl.textContent = (race.z / 1000).toFixed(2);
+  const offroadWarn = document.getElementById('offroad-warning');
+  if (offroadWarn) offroadWarn.classList.toggle('hidden', !race.offroad);
   const timeEl = document.getElementById('time-val');
   if (timeEl) {
     const tt = Math.max(0, Math.floor(race.timeElapsed));
@@ -2004,7 +2076,7 @@ function drawRace() {
   ctx.fillStyle = sun; ctx.fillRect(0,0,W,horizonY);
 
   // Distant mountains
-  const curveShift = Math.sin(race.z * 0.004) * 140;
+  const curveShift = trackCurveAt(track.id, race.z / race.lapLength) * 140;
   ctx.fillStyle = 'rgba(18, 26, 42, 0.95)';
   ctx.beginPath(); ctx.moveTo(0,horizonY);
   for (let x=0;x<=W;x+=40){ const y=horizonY-55-Math.sin((x+curveShift*0.2)*0.01)*28-Math.cos((x+curveShift*0.15)*0.025)*18; ctx.lineTo(x,y); }
@@ -2038,7 +2110,7 @@ function drawRace() {
   const strips = 110;
   const roadTopW = W * 0.11;
   const roadBotW = W * 0.96;
-  const steerOffset = -race.x * (W * 0.28);
+  const steerOffset = -race.x * (W * 0.48); // matches road half-width at screen bottom so |x|=0.95 = road edge
 
   for (let i = 0; i < strips; i++) {
     const t1 = i / strips;
@@ -2046,8 +2118,9 @@ function drawRace() {
     const y1 = horizonY + Math.pow(t1, 1.65) * (H - horizonY);
     const y2 = horizonY + Math.pow(t2, 1.65) * (H - horizonY);
 
-    const curve1 = Math.sin(race.z * 0.004 + (1 - t1) * 2.2) * 120 * (1 - t1);
-    const curve2 = Math.sin(race.z * 0.004 + (1 - t2) * 2.2) * 120 * (1 - t2);
+    // Road curve from the track's own curve profile (matches physics in update())
+    const curve1 = trackCurveAt(track.id, (race.z + (1 - t1) * 380) / race.lapLength) * 150 * (1 - t1);
+    const curve2 = trackCurveAt(track.id, (race.z + (1 - t2) * 380) / race.lapLength) * 150 * (1 - t2);
 
     const cx1 = W * 0.5 + curve1 + steerOffset * t1;
     const cx2 = W * 0.5 + curve2 + steerOffset * t2;
@@ -2109,7 +2182,7 @@ function drawRace() {
     const depth = Math.max(0.05, 1 - relZ / 220);
     const ry = horizonY + Math.pow(depth, 1.55) * (H - horizonY);
     const roadWAtDepth = roadTopW + (roadBotW - roadTopW) * depth;
-    const curveAtDepth = Math.sin(race.z * 0.004 + (1 - depth) * 2.2) * 110 * (1 - depth);
+    const curveAtDepth = trackCurveAt(track.id, (race.z + (1 - depth) * 380) / race.lapLength) * 160 * (1 - depth) * (1 - depth);
     const rx = W * 0.5 + curveAtDepth + steerOffset * depth + r.x * (roadWAtDepth * 0.42);
     draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, 0, r.isPolice,
       { seed: r.id, rimIdx: 1 });
