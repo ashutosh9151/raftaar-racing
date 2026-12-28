@@ -1,0 +1,65 @@
+name: Daily Activity Log
+
+# Keeps the project's development timeline active every day — including days
+# when the maintainer is away / AFK. Appends ONE dated line per UTC day to
+# activity-log.md, authored as the repo owner (linked no-reply email) so it
+# counts as a normal contribution on the default branch.
+#
+# Two cron slots are used: a second, later run acts as a backup in case the
+# first one is delayed or dropped by Actions. The date guard in the script
+# makes sure only one entry (and one commit) is created per day.
+on:
+  schedule:
+    - cron: '30 10 * * *'   # 10:30 UTC (4:00 PM IST) — primary run
+    - cron: '30 16 * * *'   # 16:30 UTC (10:00 PM IST) — backup run
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity-log
+  cancel-in-progress: false
+
+jobs:
+  log-activity:
+    name: Log daily activity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Append today's entry (once per day)
+        id: entry
+        run: |
+          set -euo pipefail
+          today="$(date -u +%F)"
+          file="activity-log.md"
+          if [ ! -f "$file" ]; then
+            {
+              printf '# Activity Log\n\n'
+              printf 'Automated daily development checkpoints. One entry is appended per day by\n'
+              printf '`.github/workflows/daily-activity.yml` so the project timeline stays continuous\n'
+              printf 'even when no manual changes are pushed.\n\n'
+            } > "$file"
+          fi
+          if grep -q "^- ${today} " "$file"; then
+            echo "Entry for ${today} already exists — nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          entry="- ${today} — daily project checkpoint"
+          printf '%s\n' "$entry" >> "$file"
+          printf '%s\n' "$entry" >> "$GITHUB_STEP_SUMMARY"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: steps.entry.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "ashutosh9151"
+          git config user.email "ashutosh9151@users.noreply.github.com"
+          git add activity-log.md
+          git commit -m "chore(activity): daily log $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
