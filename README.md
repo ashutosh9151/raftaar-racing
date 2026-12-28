@@ -4,158 +4,180 @@
 
 # RAFTAAR: Jahan Rukna Mana Hai
 
-**3D Arcade Racing Game — ab ek installable Mobile App (PWA + Android APK)**
+**A real-time Three.js 3D arcade racer — playable in the browser as an installable PWA and shippable as an Android APK**
+
+[Live PWA](https://ashutosh9151.github.io/raftaar-racing/) · [Report an issue](https://github.com/ashutosh9151/raftaar-racing/issues)
 
 </div>
 
-> **Fan Made** — Rockstar Games se koi affiliation nahi hai.
+> **Fan-made project.** Not affiliated with Rockstar Games or any vehicle manufacturer. All vehicle names, circuits, sponsors and branding are original.
 
 ---
 
-## 🆕 Is ZIP me kya hai?
+## Overview
 
-Pehle game sirf browser me chalta tha. Ab isme **PWA (Progressive Web App)** aur **Android APK build** ka pura setup hai:
+RAFTAAR started life as a 2D Canvas pseudo-3D racer. The racing view is now a **full Three.js 3D engine** (`js/engine3d.js` + modular helpers in `js/`), while the 2D Canvas showroom, menus, modals and HUD continue to work exactly as before. If WebGL is unavailable (or the engine cannot start), the game automatically falls back to the original 2D pseudo-3D renderer so nobody is locked out.
 
-- ✅ **`manifest.json`** — app ka naam, custom icons, fullscreen display, landscape lock, theme color, screenshots
-- ✅ **`sw.js`** — service worker, pura game offline cache hota hai (internet ke bina bhi chalega)
-- ✅ **App icons** — 192px, 512px, maskable, Apple touch icon, favicon (sab custom RAFTAAR icons)
-- ✅ **`index.html` updated** — PWA tags, **"⬇️ INSTALL APP"** button, screen wake lock, notch/safe-area padding
-- ✅ **Game fixes** — progress auto-save (localStorage), daily bonus sirf din me ek baar, level se pehle vehicle unlock nahi hoga, collision par speed/damage ek-ek frame me drain nahi hote, touch controls reliable (pointer cancel/window blur handled), settings me **RESET ALL PROGRESS** button
-- ✅ **Naya Mobile UI (v3)** — bade-bade emoji icons ki jagah compact **inline SVG icons**; home screen par hero vehicle stats, **Daily Goals** card (claim karke coins pao), **Rival Challenge (VS)** card, 6 compact mode buttons, Garage me 2-column customizer + stat bars wale vehicle cards, Circuits me track-shape preview map, race HUD me top-left **circular minimap**, top-center speed + gear + distance + timer, rivals ke upar **1st / 2nd / 3rd** position tags, bottom par compact steer + nitro + DRIFT/GAS pedals, result screen par **RACE AGAIN** button aur ready goals chips
-- ✅ **Android (Capacitor 8) setup** — `capacitor.config.json`, `package.json`, `scripts/prepare-web.mjs`, `scripts/configure-android.mjs` (landscape lock + fullscreen + keep screen on)
-- ✅ **Ready-made native icons + splash** — `native/android/res/` me launcher icons, Android 8+ adaptive icons (foreground + background) aur sab density ke splash screens pehle se bane hue hain; `configure-android.mjs` inhe Android project me copy karta hai (koi extra image tool ya `sharp` nahi chahiye)
-- ✅ **GitHub Actions workflow** — `.github/workflows/build-android.yml` — GitHub par hi automatically **APK build** ho jayega, PC ki zaroorat nahi
-
-### 📁 Folder Structure
-
-```
-raftaar-racing/
-├── index.html                      ← Game (PWA-ready + fixes)
-├── manifest.json                   ← PWA app info
-├── sw.js                           ← Offline cache (service worker)
-├── icons/                          ← PWA icons
-├── screenshots/                    ← Store/preview screenshots
-├── assets/                         ← 1024px icon + splash source (PWABuilder/store ke liye)
-├── native/android/res/             ← Android launcher icons + adaptive icons + splash PNGs
-├── scripts/
-│   ├── prepare-web.mjs             ← www/ banata hai (Capacitor ke liye)
-│   └── configure-android.mjs       ← Icons/splash copy + landscape + fullscreen + screen-on
-├── capacitor.config.json           ← Android app config
-├── package.json                    ← Build dependencies/scripts (Capacitor 8)
-├── .github/workflows/build-android.yml  ← Auto APK builder
-├── .nojekyll
-└── README.md
-```
+- **6 handcrafted circuits** with real closed-loop spline geometry, curvature, racing lines and corner-speed profiles
+- **16 vehicles** — 12 supercars and 4 superbikes — with paint, neon underglow, rims, spoilers, exhausts and 5-tier tuning
+- **6 game modes** — Career (50 events), Quick Race, Police Chase, Bike vs Car, Time Trial and Daily Challenge
+- **7 AI rivals** on every grid, plus dedicated police interceptors or rival superbikes in the special modes
+- **Bilingual Hindi + English live voice commentary** with a context-aware Voice Director
+- **Installable PWA** with offline play, plus **one-click Android APK builds** via GitHub Actions
 
 ---
 
-## 🚀 STEP 1 — GitHub par upload karo
+## The 3D Racing Engine — Feature Breakdown
 
-### Tarika A: Website se (sabse aasan)
+| # | Feature | How it is implemented |
+| :-: | :--- | :--- |
+| 1 | **Loft-geometry cars** | `js/car-loft.js` builds each car body from cross-section lofting, with a separate wheel/steering group per wheel, front and rear wings, headlights, taillights, exhaust flames and neon underglow. Superbikes get a fairing, forks and a rider. |
+| 2 | **Procedural canvas textures** | `js/textures.js` paints asphalt with rubber marks, red/white kerbs, glossy liveries with racing stripes and door numbers, a fictional sponsor atlas, start-gantry banner, checkerboard finish and track-specific ground — all generated at runtime, no image downloads. |
+| 3 | **Single-sun soft shadows** | A directional sun with PCF soft shadow mapping follows the player car and re-centres its shadow frustum every frame, so shadows stay crisp over the whole 2–3 km lap. |
+| 4 | **GPU instancing** | Thousands of animated fans (with a vertex-shader wobble uniform), instanced trees (trunks, pines, leafy canopies), instanced fence posts and rails are drawn with `InstancedMesh` / custom instanced geometry in `js/track3d.js`. |
+| 5 | **Racing-line AI** | `js/ai3d.js` makes rivals follow a pre-computed racing line, brake for upcoming corners using the track's corner-speed profile, pull out to overtake slower cars, avoid contact and gently rubber-band to keep races close. |
+| 6 | **Golden-evening sky & glossy paint** | A custom sky dome shader blends a sunset gradient with sun glow and horizon haze; paint materials are glossy with a generated environment map for real reflections, plus clearcoat-style highlights on bodywork. |
+| 7 | **God rays & bloom** | `js/fx3d.js` (`RT_FX.PostFX`) renders the scene to an HDR buffer, extracts bright pixels, runs a separable blur for bloom and a radial light-shaft pass for god rays, then composites the final image with ACES tone mapping, gamma correction and a vignette. |
+| 8 | **Sparks & tyre smoke** | A GPU point-sprite particle system spawns sparks and tyre smoke on drifts, nitro bursts, wall collisions, crashes and off-road excursions. |
+| 9 | **Motion blur with a sharp player car** | The player car lives on Three.js layer 1. The post-processing pipeline renders the world (layer 0) into a motion-blurred buffer and the player (layer 1, with its own lights) into a separate crisp buffer, then composites the sharp car over the blurred scene. |
+| 10 | **Full race HUD** | DOM HUD shows live position (`3/8`), lap counter, speed, gear, nitro, damage, race timer, distance, off-road warning, circular minimap traced from the real spline and the active 3D FX quality chip. |
 
-1. ZIP ko phone/PC par **extract** karo → `raftaar-racing` folder milega.
-2. GitHub par apni repo kholo (ya **New repository** banao, naam `raftaar-racing`).
-3. **Add file → Upload files** par click karo.
-4. `raftaar-racing` folder ke **andar ka sara content** select karke drag-and-drop karo:
-   - `index.html`, `manifest.json`, `sw.js`, `icons/`, `screenshots/`, `assets/`, `native/`, `scripts/`, `package.json`, `capacitor.config.json`, `README.md`, `.github/`, `.gitignore`, `.nojekyll`
-   - ⚠️ `index.html` **repo ke root me** hona chahiye, kisi folder ke andar nahi.
-   - ⚠️ `.github` aur `native` folder zaroor upload ho (hidden folder `.github` na dikhe to browser ke file picker me hidden files dikhane ka option on karo, ya Tarika B use karo).
-   - Agar `.github` upload nahi ho paya to GitHub me **Add file → Create new file** karke naam `.github/workflows/build-android.yml` do aur is ZIP wali file ka content paste kar do.
-5. Commit message likho: `Add PWA + Android APK build` → **Commit changes**.
+### Adaptive quality & performance
 
-### Tarika B: Git commands se (recommended)
+The 3D renderer watches the frame rate and steps quality up or down automatically (`AUTO (ADAPTIVE)` mode):
+
+- **CINEMATIC (desktop default)** — high pixel ratio, 2048 shadow map, bloom + god rays + motion blur.
+- **BALANCED (mobile default in adaptive mode)** — moderate pixel ratio, 1024 shadow map, bloom only.
+- **PERFORMANCE** — pixel ratio 1, 512 shadow map, all post-processing disabled.
+
+When FPS drops below the target for consecutive windows, god rays and motion blur are the first things disabled; when FPS recovers for several seconds, quality is raised again. You can pin any level in **AUDIO settings → `3D FX`** (`AUTO`, `CINEMATIC`, `PERFORMANCE`); the choice is saved with your progress. When the renderer is running in 2D fallback, the HUD chip reads `2D FALLBACK`.
+
+---
+
+## Bilingual Voice Commentary
+
+The commentary system in `js/voice.js` (`RT_Voice`, the "Voice Director") replaces the old single-line callouts:
+
+- **17 event keys**, each with 2–3 Hindi and 2–3 English variants picked at random so repeated events do not sound robotic: race start, overtake, taking P1, losing the lead, crash, near miss, nitro, police warning, off-road, back on road, jump, lap complete, final lap, finish, podium, mid-pack finish and busted.
+- **Dynamic placeholders** — lap callouts speak the current lap number (e.g. "Lap 2 of 3").
+- **Bilingual delivery** — Hindi lines use a `hi-IN` voice, English lines an Indian-English `en-IN` voice (falling back gracefully through `en-GB`, `en-AU`, `en-US`).
+- **Priority, cooldown and banner sync** — important events (finish, crash, police) pre-empt lower-priority chatter with per-key cooldowns; every line is also displayed in the on-screen commentary banner.
+- **Silence-safe** — respects the mute toggle and volume slider, and falls back to the built-in legacy `LINES` table if the module is missing.
+- Test the voice packs any time from **AUDIO settings → `TEST COMMENTATOR VOICE`**. If `index.html` is opened without the module (e.g. a stripped build), the legacy single-line commentary still works.
+
+---
+
+## Game Features
+
+- **Acoustic-first Web Audio engine** — multi-gear engine synthesised from each vehicle's pitch value, turbo whistle, nitro bass drop, wind rush, crash, police sirens and adaptive EDM.
+- **Real track physics** — per-track curvature and centrifugal drift, off-road speed penalties, curb drag, drifting (brake + steer at speed) that recharges nitro, ramp jumps and jump coins.
+- **Career mode** — 50 events from Rookie to Legend with coin rewards and stage progression.
+- **Rival Challenge (VS)** — each track/mode has a named rival with stats and a taunt; challenge them straight from the home card.
+- **Daily Goals & Daily Bonus** — four daily tasks (finish a race, win a race, fire Nitro five times, hit 280 KM/H) with claimable coin rewards, plus a once-a-day bonus.
+- **Garage** — two-column customiser with paint, neon underglow, rims, spoilers and exhaust styles, engine/turbo/tires/nitro upgrades and a power score.
+- **Auto-save** — coins, XP, level, career stage, owned vehicles, upgrades, cosmetics, audio, language and 3D FX mode are stored in `localStorage`. Vehicles unlock at their required level before they can be bought.
+- **Offline-first PWA** — the service worker (`sw.js`) pre-caches the full app shell and runtime-caches the rest, so the game runs without a network after the first load.
+- **Mobile-first controls** — compact inline-SVG UI, large touch pedals with pointer-cancel handling, safe-area padding for notches and a wake lock so the screen does not sleep mid-race.
+
+---
+
+## Controls
+
+| Action | Keyboard | Mobile touch |
+| :--- | :---: | :---: |
+| Accelerate (Gas) | `W` / `↑` | **GAS** button |
+| Brake / initiate drift | `S` / `↓` | **BRAKE / DRIFT** button |
+| Steer left / right | `A` / `D` / `←` / `→` | **◀ / ▶** buttons |
+| Ignite Nitro | `Space` | **IGNITE NITRO** |
+| Rotate garage showroom | Click & drag | Touch & drag |
+| Exit race | — | Pause icon button in the HUD |
+
+---
+
+## Circuits & Modes
+
+| Circuit | Weather | Character |
+| :--- | :--- | :--- |
+| Mumbai Coastal Road | Rain | Sea spray, coastal bridges, long sweepers |
+| Delhi Neon Night | Neon | Midnight neon, sharp corners, dense skyline |
+| Ladakh Snow Mountain | Snow | High-altitude snowfall, mountain fog |
+| Jaipur Desert Sunset | Dust | Royal sunset, palace arches, desert dust |
+| Tokyo Neon City | Rain + Neon | Cyberpunk rain, tight hairpins |
+| Dubai Highway | Clear | Golden hour, mega straight built for 340 KM/H |
+
+**Modes:** Career, Quick Race, Police Chase (outrun interceptors for 3 minutes), Bike vs Car (mixed hypercars and superbikes), Time Trial (beat your sector best) and Daily Challenge (double coins and XP).
+
+---
+
+## Run Locally
+
+The web build has **no bundler and no build step** — it is plain HTML, CSS and classic scripts. Serve the repository root over HTTP (the service worker needs `http://localhost` or HTTPS; opening `index.html` via `file://` works for a quick look but disables the PWA).
 
 ```bash
-cd raftaar-racing
-git init
-git add .
-git commit -m "Add PWA + Android APK build"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/raftaar-racing.git
-git push -u origin main --force
+# any static server works, e.g.:
+python3 -m http.server 8080
+# then open http://localhost:8080
 ```
 
----
+or
 
-## 🌐 STEP 2 — GitHub Pages on karo (Live PWA website)
+```bash
+npx serve .
+```
 
-1. Repo → **Settings → Pages**
-2. **Build and deployment → Source** = `Deploy from a branch`
-3. **Branch** = `main`, folder = `/ (root)` → **Save**
-4. 1–2 minute wait karo. URL milega:
-   `https://<YOUR_USERNAME>.github.io/raftaar-racing/`
-5. Phone Chrome me ye URL kholo. Game load hone ke baad main menu me **⬇️ INSTALL APP** button dikhega (ya Chrome menu ⋮ → **Install app / Add to Home screen**).
+The Three.js runtime is vendored in `vendor/` (`three.min.js`, `GLTFLoader.js`, `DRACOLoader.js` and the DRACO decoder), so the game works completely offline with no CDN dependency.
 
-> Agar repo ka naam `raftaar-racing` hai to URL `https://<username>.github.io/raftaar-racing/` hi hoga. Naam alag hai to usi hisaab se URL banega.
+### Rebuilding 3D model assets (optional)
 
----
-
-## 📱 STEP 3 — Phone me App ki tarah install karo
-
-### Android (Chrome / Edge)
-
-1. Upar wala live URL Chrome me kholo.
-2. **⋮ menu → Install app** (ya **Add to Home screen**) par tap karo.
-   - Ya game ke menu me **⬇️ INSTALL APP** button dabao.
-3. Confirm karo → Home screen par **RAFTAAR** icon aa jayega.
-4. Icon tap karo → **fullscreen** game khulega, address bar nahi dikhega.
-5. Ek baar load hone ke baad **offline bhi chalega** (service worker ne cache kar liya).
-6. Progress (coins, level, owned cars, paint, settings) phone me automatically save rehta hai.
-
-### iPhone / iPad (Safari)
-
-1. Live URL **Safari** me kholo (Chrome me nahi).
-2. Neeche **Share** button (□↑) → **Add to Home Screen** → **Add**.
-3. Home screen par RAFTAAR icon → tap karo → fullscreen game.
-
-> Note: iOS par "Install app" ka browser prompt nahi aata, isliye Share → Add to Home Screen use karo. iOS PWA me landscape lock nahi hota (phone ghumane par game ghumega).
+The GLB/Draco car models in `assets/models/` were produced by the scripts in `scripts/` (`build-car-model.mjs`, `decode-glb.mjs`, `decode-draco-glb.cjs`, `preview-cars.mjs`). You only need them if you want to regenerate the baked models; regular gameplay and the APK build do not depend on running them.
 
 ---
 
-## 🤖 STEP 4 — Asli APK file banao (Android app)
+## Install as a PWA
 
-Install karke doosron ko WhatsApp/direct share karni ho ya Play Store par daalna ho, to APK banao. **3 tarike** hain:
+The site is live at **https://ashutosh9151.github.io/raftaar-racing/** (GitHub Pages, `main` branch, repository root).
 
-### Option A: GitHub Actions se (FREE, PC ki zaroorat nahi) ⭐ Recommended
+**Android (Chrome / Edge)**
 
-Setup pehle se is ZIP me hai. Bas:
+1. Open the live URL.
+2. Tap **⋮ → Install app** (or the **INSTALL APP** button in the main menu).
+3. Launch RAFTAAR from the home screen — it opens fullscreen in landscape and works offline after the first load.
 
-1. Code GitHub `main` branch par push/upload karo (Step 1).
-2. Repo → **Actions** tab kholo.
-3. Agar "Workflows aren't being run on this repository" dikhe to enable karo.
-4. **Build Android APK** workflow select karo → **Run workflow** → branch `main` → **Run workflow**.
-   - (Push karne par bhi automatic chalu ho jata hai.)
-5. 5–10 minute wait karo (pehli baar Gradle dependencies download hoti hain).
-6. Green tick ✅ aane par workflow run kholo → neeche **Artifacts** section → **`raftaar-racing-debug-apk`** download karo.
-7. ZIP extract karo → **`app-debug.apk`** milega.
-8. APK ko phone par bhejo → tap karo → **"Install unknown apps"** allow karo → **Install**.
-9. Home screen par **Raftaar Racing** icon → kholo aur khelo! 🏁
+**iPhone / iPad (Safari)**
 
-**Workflow kya karta hai?**
-- Node.js 22 + Java 21 + Android SDK setup karta hai
-- Web game ko `www/` me copy karta hai
-- `npx cap add android` se native Android project banata hai (Capacitor 8, compileSdk/targetSdk 36)
-- `scripts/configure-android.mjs` se custom launcher icons, adaptive icons, splash screens, landscape lock, fullscreen + keep-screen-on lagata hai
-- `npx cap sync android` se web assets sync karta hai
-- `./gradlew assembleDebug` se APK build karke artifact me upload karta hai
+1. Open the live URL in Safari.
+2. Tap **Share → Add to Home Screen**.
+3. Launch from the home screen. (iOS does not honour the manifest's landscape lock, so rotate the device manually.)
 
-> ⚠️ `app-debug.apk` testing/personal sharing ke liye hai. Play Store par upload karne ke liye **signed AAB** chahiye — neeche Option B dekho.
+> `manifest.json` provides the app name, custom icons (192 / 512 / maskable / Apple touch / favicon), fullscreen display, landscape orientation, theme colour and screenshots.
 
-### Option B: PWABuilder se signed APK/AAB (Play Store ke liye)
+---
 
-1. Pehle Step 2 se PWA live karo (HTTPS + manifest + service worker already ready hai).
-2. [https://www.pwabuilder.com](https://www.pwabuilder.com) kholo → apna live URL dalo → **Start**.
-3. Report me sab green hoga → **Package for stores → Android**.
-4. Options me:
-   - Package ID: `com.ashutosh.raftaar`
-   - App name: `Raftaar Racing`
-   - **Signing key**: "Create new" (PWABuilder khud signing key banata hai; ise safe rakho)
-5. **Download Package** → **APK** (testing ke liye) ya **AAB** (Play Store ke liye) milega.
-6. APK phone me install karo, ya AAB ko [Google Play Console](https://play.google.com/console) me upload karo (one-time $25 developer fee).
+## Build an Android APK
 
-### Option C: Apne PC / Termux par Capacitor se
+The app is packaged for Android with **Capacitor 8** (`com.ashutosh.raftaar`). There are three ways to get an APK:
 
-**Node.js 22+**, **Java 21** aur **Android SDK (platform 36)** chahiye. (Capacitor 8 ke liye Node 22 + JDK 21 zaroori hai.)
+### Option A — GitHub Actions (recommended, no local setup)
+
+Every push to `main` that touches the web game, `scripts/`, `native/` or the workflow file triggers **Actions → Build Android APK** (it can also be started manually via **Run workflow**). The workflow:
+
+1. Sets up Node.js 22, Java 21 and Android SDK (platform 36 + build-tools 36).
+2. Runs `npm install` and `npm run prepare-web`, which copies the web game into `www/`.
+3. Adds the Capacitor Android platform, applies native icons, splash screens, landscape lock, fullscreen and keep-screen-on via `scripts/configure-android.mjs`, then syncs web assets.
+4. Builds `app-debug.apk` with Gradle and uploads it as the **`raftaar-racing-debug-apk`** artifact.
+
+Download the artifact ZIP from the workflow run, extract `app-debug.apk`, allow "Install unknown apps" on the phone and install. The debug APK is for testing and personal sharing; use Option B for a Play Store upload.
+
+### Option B — PWABuilder (signed APK/AAB for the Play Store)
+
+1. Make sure the PWA is live over HTTPS (GitHub Pages).
+2. Go to [pwabuilder.com](https://www.pwabuilder.com), enter the live URL and choose **Package for stores → Android**.
+3. Use package ID `com.ashutosh.raftaar`, app name `Raftaar Racing` and let PWABuilder create a new signing key (keep that key safe).
+4. Download the APK for testing or the AAB for the [Google Play Console](https://play.google.com/console) (one-time $25 developer fee).
+
+### Option C — Build locally with Capacitor
+
+Requires **Node.js 22+**, **Java 21** and the **Android SDK (platform 36)**.
 
 ```bash
 npm install
@@ -169,88 +191,97 @@ chmod +x gradlew
 ./gradlew assembleDebug
 ```
 
-APK yahan milega: `android/app/build/outputs/apk/debug/app-debug.apk`
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. For a signed release build run `npx cap open android` and use **Build → Generate Signed Bundle / APK** in Android Studio.
 
-> Icons + splash pehle se `native/android/res/` me ready hain, isliye `capacitor-assets` / `sharp` ki zaroorat nahi hai — phone/Termux par bhi ye step nahi atakta.
+Native icons and splash screens already live in `native/android/res/`, so no extra image tooling (`sharp`, `capacitor-assets`) is needed.
 
-Android Studio se signed APK/AAB banane ke liye:
-```bash
-npx cap open android
-# Android Studio → Build → Generate Signed Bundle / APK
+---
+
+## Project Structure
+
+```text
+raftaar-racing/
+├── index.html                    # Game shell: UI, HUD, game loop, menus, voice fallback, state
+├── js/
+│   ├── engine3d.js               # RT_Engine — Three.js scene, player camera, adaptive quality, frame loop
+│   ├── track3d.js                # RT_Track — spline road, kerbs, gantry, instanced fans/trees/fence, sponsor boards
+│   ├── car-loft.js               # RT_CarLoft — loft-geometry cars, bikes, wheels, wings, lights, flames
+│   ├── textures.js               # RT_Textures — procedural canvas textures (asphalt, kerbs, liveries, sponsors, ground)
+│   ├── ai3d.js                   # RT_AI — racing-line rivals, corner braking, overtaking, rubber-banding
+│   ├── fx3d.js                   # RT_FX.PostFX — bloom, god rays, motion blur composite, particles, weather
+│   ├── voice.js                  # RT_Voice — bilingual Voice Director for live commentary
+│   ├── cars3d.js                 # Garage 3D showroom models (existing)
+│   ├── vehicle-renderer.js       # Garage showroom WebGL renderer (existing)
+│   └── glb-car.js                # GLB/Draco loader helpers (existing)
+├── vendor/                       # Vendored Three.js r149, GLTFLoader, DRACOLoader, DRACO decoder
+├── assets/                       # App icon/splash source, GLB models, bundled fonts
+├── icons/                        # PWA icons (192 / 512 / maskable / Apple touch / favicon)
+├── screenshots/                  # Preview screenshots
+├── native/android/res/           # Prebuilt Android launcher/adaptive icons + splash screens
+├── scripts/
+│   ├── prepare-web.mjs           # Copies the web game into www/ for Capacitor
+│   ├── configure-android.mjs     # Copies native icons/splash, applies landscape + fullscreen + keep-screen-on
+│   └── ...                       # Optional 3D model build/preview scripts
+├── manifest.json                 # PWA manifest
+├── sw.js                         # Service worker (offline cache)
+├── capacitor.config.json         # Android app id / name / webDir
+├── package.json                  # Capacitor scripts and dependencies
+├── .github/workflows/build-android.yml  # Automatic APK builder
+├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
+└── README.md
 ```
 
 ---
 
-## 🎮 Controls
+## Customization & Maintenance
 
-| Action | Keyboard | Mobile Touch |
-| :--- | :---: | :---: |
-| Accelerate (Gas) | `W` / `↑` | **GAS** button |
-| Brake / Drift | `S` / `↓` | **BRAKE / DRIFT** button |
-| Steer Left / Right | `A` / `D` / `←` / `→` | **◀ / ▶** buttons |
-| Ignite Nitro | `Space` | **IGNITE NITRO** |
-| Rotate Showroom | Click & Drag | Touch & Drag |
+**Changing cache/update behaviour**
+- The service worker uses network-first for HTML and cache-first for everything else, so new `index.html` files arrive on the next online load. When you add or change static assets, bump `CACHE_NAME` in `sw.js` (currently `raftaar-racing-v8` → `v9`, `v10`, …) and add any new files to the `appShell` precache list.
 
----
+**Adding a new 3D asset or module**
+- Drop the file under `js/` (or `assets/`), add a `<script>` tag in `index.html` before `js/engine3d.js`, and add it to `sw.js`'s `appShell`. `scripts/prepare-web.mjs` already copies the whole `js/`, `vendor/` and `assets/` folders into the APK.
+- If you add a new 3D track, define it in `TRACKS` in `index.html`; `RT_Track` derives road, kerbs, fences, stands, fans, trees, boards and AI speed profiles from its shape automatically.
 
-## ✨ Features
+**Leaving `js/textures.js` out or loading modules in a different order**
+- `js/textures.js` must load before any 3D module because it sets `THREE.ColorManagement.legacyMode = false` for consistent linear-space colours. The script order in `index.html` is `textures → car-loft → track3d → ai3d → fx3d → voice → engine3d`.
 
-- **Acoustic-First Web Audio Engine:** Multi-gear engine, turbo whistle, nitro bass drop, wind rush, crash, police sirens, adaptive EDM
-- **Hindi + English Live Commentary:** race start, overtake, P1 lead, near-miss, crash, police warning, podium finish
-- **16 Vehicles:** 12 supercars + 4 superbikes, paint, neon underglow, rims, spoiler, exhaust, 5-tier tuning; vehicle apne level par hi unlock hoga
-- **6 Circuits:** Mumbai Coastal Road, Delhi Neon Night, Ladakh Snow Mountain, Jaipur Desert Sunset, Tokyo Neon City, Dubai Highway
-- **6 Game Modes:** Career (50 stages), Quick Race, Police Chase, Bike vs Car, Time Trial, Daily Challenge
-- **Daily Goals (naya):** har din 4 tasks — race finish karo, race jeeto, 5 baar Nitro use karo, 280 KM/H chhuo; reward coins home screen se claim karo (din badalne par auto reset)
-- **8 Rival Racers (naya):** har track/mode ke liye ek rival (naam, gaadi, stats aur taunt) — home ke VS card se rival challenge modal kholo aur seedha race shuru karo
-- **Track Minimap + Position Tags (naya):** race me top-left circular minimap har circuit ka asli shape dikhata hai, aur opponents ke upar unki live position (1st / 2nd / 3rd) dikhti hai
-- **Auto-save:** coins, XP, level, career stage, owned vehicles, paint, neon, upgrades, volume/mute, language — sab localStorage me save
-- **Offline:** PWA ek baar load hone ke baad internet ke bina chalti hai
+**Changing app identity**
+- App name / package id: `capacitor.config.json` (`appName`, `appId`) and `manifest.json` (`name`, `short_name`). `scripts/configure-android.mjs` discovers `MainActivity.java` from the current package automatically.
+- Icons and splash: replace the PNGs in `icons/` and `native/android/res/mipmap-*/ic_launcher*.png` + `native/android/res/drawable*/splash.png` (keep the file names).
 
----
+**Unlocking orientation**
+- `manifest.json`: set `"orientation": "any"`.
+- `scripts/configure-android.mjs`: change `sensorLandscape` to `unspecified`.
 
-## 🔧 Customization Tips
-
-**Landscape lock hatana hai?**
-- `manifest.json` me `"orientation": "landscape"` ko `"any"` karo
-- `scripts/configure-android.mjs` me `sensorLandscape` ko `unspecified` karo
-
-**Game update karne ke baad purana version dikh raha hai?**
-- `sw.js` me `CACHE_NAME = 'raftaar-racing-v2'` ko `v3`, `v4`... karo (HTML network-first hai phir bhi icons ke liye version bump accha hai)
-
-**App ka naam / package ID badalna hai?**
-- `capacitor.config.json` me `appId` (e.g. `com.yourname.raftaar`) aur `appName` badlo
-- `scripts/configure-android.mjs` khud naye package ka `MainActivity.java` dhundh leta hai, alag se path badalne ki zaroorat nahi
-- `manifest.json` me `name` / `short_name` badlo
-
-**Apne icon/splash badalne hain?**
-- `native/android/res/mipmap-*/ic_launcher*.png` aur `native/android/res/drawable*/splash.png` replace karo (naam same rakho)
-- PWA icons ke liye `icons/` wali files replace karo
-
-**Play Store listing ke liye:**
-- Feature graphic 1024×500, 2+ screenshots (already `screenshots/` me hain), 512×512 icon (`icons/icon-512.png`)
-- Privacy policy URL (game offline hai, koi data collect nahi karta — simple page kaafi hai)
+**Play Store listing checklist**
+- Feature graphic 1024×500, at least two screenshots (`screenshots/` already has some), 512×512 icon (`icons/icon-512.png`).
+- A privacy policy URL — the game is fully offline and collects no data, so a simple page stating that is enough.
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
-| Problem | Solution |
+| Problem | Fix |
 | :--- | :--- |
-| Install button nahi dikha | HTTPS URL use karo (GitHub Pages), page ko ek baar reload karo; ya Chrome menu → Install app |
-| Offline nahi chal raha | Ek baar online load karke 10 sec wait karo; DevTools → Application → Service Workers check karo |
-| Actions workflow nahi dikh raha | `.github/workflows/build-android.yml` upload hua check karo; Actions tab → enable workflows |
-| APK me default Capacitor icon aa raha hai | `native/android/res/` upload hua check karo; workflow logs me `[configure-android] Custom launcher icons...` line dekho |
-| APK build fail — SDK/Java error | Workflow already Node 22 + Java 21 + Android SDK setup karta hai; `capacitor.config.json` ka `webDir` `www` hi rakho; local build me JDK 21 use karo |
-| Local build me `cap: Permission denied` | `chmod +x node_modules/@capacitor/cli/bin/capacitor` chalao (workflow me already hai) |
-| APK install nahi ho raha | Phone settings me "Install unknown apps" allow karo; pehle se installed app ho to uninstall karke try karo |
-| Game audio nahi aa raha | Pehle screen par tap karke "IGNITE ENGINE & ENTER" dabao (browser autoplay rule) |
-| Game portrait me ghum raha hai | PWA/APK landscape locked hai; browser/iOS PWA me normal orientation follow hota hai |
-| Progress reset karna hai | Menu → 🔊 AUDIO → 🗑️ RESET ALL PROGRESS |
+| HUD chip shows `2D FALLBACK` | WebGL could not start (disabled/unsupported browser, or GPU context lost). The game is still playable in 2D. Try another browser or enable hardware acceleration. |
+| Game feels slow on an old phone | In **AUDIO settings → 3D FX** choose `PERFORMANCE` (or leave it on `AUTO`, which steps down automatically). |
+| The live site shows the old 2D version | Hard-reload once; the new service worker (`v8`) installs and takes over, and the old cache is deleted on activation. |
+| Install button does not appear | Must be served over HTTPS (GitHub Pages) or `localhost`, then reload; or use Chrome's **⋮ → Install app**. |
+| Offline play does not work | Load the game online once and wait ~10 seconds for the service worker to finish caching; check **DevTools → Application → Service Workers**. |
+| Actions workflow is not listed | Confirm `.github/workflows/build-android.yml` was pushed (it is a hidden folder); open the Actions tab and enable workflows if prompted. |
+| APK shows the default Capacitor icon | Make sure `native/android/res/` was pushed and look for the `[configure-android]` lines in the workflow log. |
+| APK build fails on SDK/Java | The workflow pins Node 22 + Java 21 + Android SDK 36. For local builds use JDK 21 and keep `webDir` at `www`. |
+| `cap: Permission denied` during local build | Run `chmod +x node_modules/@capacitor/cli/bin/capacitor` (already done in the workflow). |
+| APK will not install | Allow "Install unknown apps" for the file manager/browser; uninstall any older copy with a different signature first. |
+| No sound | Tap **IGNITE ENGINE & ENTER** on the first screen — browsers only allow audio after a user gesture. |
+| Progress reset | **Main menu → AUDIO → RESET ALL PROGRESS** (clears coins, cars, upgrades and settings). |
 
 ---
 
-## 📜 Credits
+## Credits & Disclaimer
 
-Original game: **RAFTAAR: Jahan Rukna Mana Hai** — HTML5 Canvas 3D arcade racing, zero dependencies, vanilla JavaScript + Web Audio API.
+- Original game design, game loop, audio engine, garage and UI: **RAFTAAR: Jahan Rukna Mana Hai** (vanilla JavaScript + Web Audio API).
+- 3D racing engine and the ten visual/gameplay features described above were built on top of the existing game using [Three.js](https://threejs.org/) r149 (MIT License), vendored locally.
+- Speech synthesis uses the browser's built-in Web Speech API voices.
 
-**Fan Made** — Not affiliated with Rockstar Games. All vehicle names, circuits and branding are original.
+**Fan-made project.** Not affiliated with, endorsed by or connected to Rockstar Games, Google, or any car or motorcycle brand. All vehicle names, circuits, sponsors and branding are fictional and original.

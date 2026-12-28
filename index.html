@@ -44,6 +44,7 @@
   }
   .font-display { font-family: 'Russo One', "Arial Black", Impact, "Segoe UI", sans-serif; letter-spacing: 0.025em; text-transform: uppercase; font-weight: 400; }
   canvas#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
+  canvas#race-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; touch-action: none; background: #0b0e16; }
   button { font-family: inherit; }
   .hidden { display: none !important; }
   .pointer-auto { pointer-events: auto; }
@@ -373,6 +374,8 @@
   .hud-chip .dim { color: var(--muted); font-size: 9px; }
   .hud-chip b { color: #fff; font-size: 12px; }
   .hud-chip .ico { color: var(--gold); font-size: 12px; }
+  .fx-chip { padding: 3px 8px; font-size: 9px; letter-spacing: 0.08em; }
+  .fx-chip b { font-size: 10px; color: var(--nitro); }
   .minimap-ring {
     width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex: none;
     border: 2px solid rgba(255, 255, 255, 0.35);
@@ -617,6 +620,7 @@
 </svg>
 
 <canvas id="game-canvas"></canvas>
+<canvas id="race-canvas" class="hidden"></canvas>
 
 <!-- 1. LOADING SCREEN -->
 <div id="loading-screen">
@@ -778,6 +782,7 @@
         <input id="vol-slider" type="range" min="0" max="100" value="80" />
       </label>
       <button id="btn-mute-toggle" class="btn btn-dark btn-block" type="button">SOUND: ON</button>
+      <button id="btn-fx-mode" class="btn btn-dark btn-block" type="button">3D FX: AUTO (ADAPTIVE)</button>
       <button id="btn-test-voice" class="btn btn-gold btn-block" type="button">TEST COMMENTATOR VOICE</button>
       <button id="btn-reset-save" class="btn btn-danger btn-block" type="button">RESET ALL PROGRESS</button>
     </div>
@@ -790,6 +795,7 @@
     <div class="hud-cluster hud-left pointer-auto">
       <div class="minimap-ring"><canvas id="minimap-canvas" width="164" height="164"></canvas></div>
       <div class="hud-chip"><svg class="ico"><use href="#i-flag"></use></svg><span>LAP <b id="lap-val">1/3</b></span></div>
+      <div id="fx-chip" class="hud-chip fx-chip"><span class="dim">3D FX</span><b id="fx-status">CINEMATIC</b></div>
     </div>
 
     <div class="speedo-center">
@@ -871,6 +877,14 @@
 <script src="./js/glb-car.js"></script>
 <script src="./js/cars3d.js"></script>
 <script src="./js/vehicle-renderer.js"></script>
+<!-- RAFTAAR 3D race upgrade: textures, loft cars, spline circuits, racing-line AI, post-fx, voice & engine -->
+<script src="./js/textures.js"></script>
+<script src="./js/car-loft.js"></script>
+<script src="./js/track3d.js"></script>
+<script src="./js/ai3d.js"></script>
+<script src="./js/fx3d.js"></script>
+<script src="./js/voice.js"></script>
+<script src="./js/engine3d.js"></script>
 
 <script>
 /* ============================================================================
@@ -1000,6 +1014,12 @@ const TRACK_CURVES = {
 };
 // Sample curvature at a track position (0..1). Each entry holds for its segment, smoothed by lerp.
 function trackCurveAt(trackId, t) {
+  // Prefer the signed curvature sampled from the real 3D circuit spline (RT_Track),
+  // scaled to the game's -1..1 curve units. TRACK_CURVES stays as a 2D fallback.
+  if (window.RT_Track && window.RT_Track.curveAt) {
+    const k = window.RT_Track.curveAt(trackId, t);
+    return Math.max(-1, Math.min(1, k * 19));
+  }
   const pts = TRACK_CURVES[trackId] || TRACK_CURVES.mumbai;
   const tt = (((t % 1) + 1) % 1);
   for (let i = 0; i < pts.length - 1; i++) {
@@ -1030,6 +1050,7 @@ const state = {
   tuneLevel: 1,
   upgrades: {}, // per-vehicle: { vehId: { eng, trb, tir, nos } } 0..5
   lang: 'HI', // 'HI' or 'EN'
+  fxMode: 'auto', // 'auto' | 'full' | 'performance' (3D post-processing quality)
   muted: false,
   volume: 0.8,
   lastDaily: '',
@@ -1038,7 +1059,7 @@ const state = {
 
 // --- SAVE / LOAD (localStorage) ---
 const SAVE_KEY = 'raftaar_save_v2';
-const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'upgrades', 'lang', 'muted', 'volume', 'lastDaily', 'goals'];
+const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'upgrades', 'lang', 'fxMode', 'muted', 'volume', 'lastDaily', 'goals'];
 
 function loadState() {
   try {
@@ -1085,6 +1106,7 @@ function loadState() {
       state.upgrades = clean;
     }
     if (data.lang === 'HI' || data.lang === 'EN') state.lang = data.lang;
+    if (data.fxMode === 'auto' || data.fxMode === 'full' || data.fxMode === 'performance') state.fxMode = data.fxMode;
     if (typeof data.muted === 'boolean') state.muted = data.muted;
     state.volume = num(data.volume, 0, 1, state.volume);
     if (typeof data.lastDaily === 'string') state.lastDaily = data.lastDaily;
@@ -1343,7 +1365,13 @@ const LINES = {
 };
 
 let lastSpeakTime = 0;
-function triggerCommentary(key, force = false) {
+function triggerCommentary(key, force = false, opts = null) {
+  // Upgraded Voice Director (js/voice.js): richer bilingual lines, priority queue,
+  // cooldowns, smart voice pick and tuned rate/pitch. Keeps banner + speech in sync.
+  if (window.RT_Voice && window.RT_Voice.trigger(key, Object.assign({
+    force: force, lang: state.lang, muted: state.muted, volume: state.volume
+  }, opts || {}))) return;
+  // Legacy fallback if voice.js could not load
   const entry = LINES[key];
   if (!entry) return;
   const text = entry[state.lang] || entry.HI;
@@ -1429,7 +1457,11 @@ const race = {
   particles: [],
   policeTimer: 180,
   policeBoxed: 0,
-  timeElapsed: 0
+  timeElapsed: 0,
+  steer: 0,        // -1 left .. +1 right (for 3D car body roll & wheel steer)
+  braking: false,
+  drifting: false,
+  use3D: false     // true while the WebGL 3D race engine is driving the view
 };
 
 let countdownTimer = null;
@@ -1517,6 +1549,10 @@ function startRace() {
   race.policeBoxed = 0;
   race.timeElapsed = 0;
   race.particles = [];
+  race.steer = 0; race.braking = false; race.drifting = false;
+  race.use3D = false;
+  const trackObjStart = getCurrentTrack();
+  race.lapLength = (window.RT_Track && window.RT_Track.getLength) ? window.RT_Track.getLength(trackObjStart.id) : 2400;
 
   // Spawn 7 AI Rivals ahead so player starts in 8th
   race.rivals = [];
@@ -1537,6 +1573,7 @@ function startRace() {
       nearMissed: false
     });
   }
+  if (window.RT_AI && window.RT_AI.initRivals) window.RT_AI.initRivals(race.rivals, { mode: state.selectedMode });
 
   document.getElementById('main-menu').classList.add('hidden');
   document.getElementById('result-screen').classList.add('hidden');
@@ -1545,6 +1582,37 @@ function startRace() {
   const modeObj = MODES.find(m => m.id === state.selectedMode);
   document.getElementById('hud-mode-label').textContent = modeObj ? modeObj.name : 'RACE';
   document.getElementById('hud-mode-sub').textContent = state.selectedMode === 'police' ? 'ESCAPE: 03:00' : '8 RACERS • START 8TH';
+
+  // Start the real 3D race engine (falls back to the 2D canvas circuit if WebGL is unavailable)
+  if (window.RT_Engine && window.RT_Engine.available !== false) {
+    try {
+      race.use3D = !!window.RT_Engine.start({
+        trackId: trackObjStart.id,
+        weather: trackObjStart.weather,
+        qualityMode: state.fxMode || 'auto',
+        player: {
+          id: veh.id, type: veh.type, paint: state.paint, neon: state.neon,
+          rimStyle: state.rimIdx, spoilerStyle: state.spoilerIdx, number: 7
+        },
+        rivals: race.rivals,
+        getState: () => race,
+        onQuality: updateFxStatus,
+        callbacks: {
+          onContextLost: () => {
+            race.use3D = false; race.active = false;
+            try { window.RT_Engine.stop(); } catch (e) {}
+          }
+        }
+      });
+    } catch (err) {
+      console.warn('[RAFTAAR] 3D engine failed to start, using 2D fallback', err);
+      race.use3D = false;
+    }
+  }
+  if (!race.use3D && window.RT_Engine && window.RT_Engine.isRunning && window.RT_Engine.isRunning()) {
+    try { window.RT_Engine.stop(); } catch (e) {}
+  }
+  updateFxStatus();
 
   triggerCommentary('start', true);
   audio.startEDM(() => computePlayerPosition());
@@ -1571,6 +1639,8 @@ function computePlayerPosition() {
 function finishRace(won = true) {
   if (!race.active) return;
   race.active = false;
+  if (window.RT_Engine) { try { window.RT_Engine.stop(); } catch (e) {} }
+  race.use3D = false;
   stopCountdown();
   clearKeys();
   audio.stopEDM();
@@ -1602,7 +1672,10 @@ function finishRace(won = true) {
 
   if (won) {
     audio.playCheer();
-    triggerCommentary('finish', true);
+    const lineKey = pos === 1 ? 'finish' : (pos <= 3 ? 'podium' : 'midFinish');
+    triggerCommentary(lineKey, true);
+  } else {
+    triggerCommentary('busted', true);
   }
 
   document.getElementById('result-title').textContent = won ? (pos === 1 ? 'JEET GAYE!' : `P${pos} FINISH!`) : 'BUSTED!';
@@ -1640,12 +1713,16 @@ function update(dt) {
   const accelRate = (isBike ? 92 : 76) + veh.accel * 0.45 + tuneBoost + upg.accel;
   const steerSpeed = ((isBike ? 1.55 : 1.75) + veh.handling * 0.008);
 
+  race.steer = 0; race.braking = false; race.drifting = false;
+
   if (race.countdown <= 0) {
     race.timeElapsed += dt;
     const gas = keys['w'] || keys['arrowup'];
     const brake = keys['s'] || keys['arrowdown'];
     const left = keys['a'] || keys['arrowleft'];
     const right = keys['d'] || keys['arrowright'];
+    race.steer = (right ? 1 : 0) - (left ? 1 : 0);
+    race.braking = !!brake;
 
     if (gas || race.nitroActive) {
       race.speed = Math.min(maxSpeed, race.speed + accelRate * dt);
@@ -1657,6 +1734,7 @@ function update(dt) {
     }
 
     const isDrifting = brake && race.speed > 90 && (left || right);
+    race.drifting = isDrifting;
     const turnFactor = (race.speed / 220) * steerSpeed * (isDrifting ? 1.32 : 1) * (1 + upg.handling * 0.01);
     if (left) race.x -= turnFactor * dt;
     if (right) race.x += turnFactor * dt;
@@ -1688,6 +1766,7 @@ function update(dt) {
       race.speed = Math.max(0, race.speed - 85 * dt);
       if (!wasOffroad) triggerCommentary('offroad');
     } else {
+      if (wasOffroad && race.offroadT > 1.0) triggerCommentary('backOnRoad');
       race.offroadT = 0;
     }
 
@@ -1707,6 +1786,7 @@ function update(dt) {
     if (sectorMod > 585 && race.airY === 0 && race.speed > 150) {
       race.airVy = 11 + (race.speed / 45);
       race.bonusCoins += 50;
+      triggerCommentary('jump');
     }
     if (race.airY > 0 || race.airVy !== 0) {
       race.airY += race.airVy * dt;
@@ -1721,11 +1801,19 @@ function update(dt) {
     const prevPos = computePlayerPosition();
     race.z += (race.speed * 0.42) * dt;
 
-    // Update Rivals & Police AI
+    // Update Rivals & Police AI — racing-line AI (brakes for corners, overtakes, follows the ideal line)
     let nearbyPolice = 0;
+    const aiInfo = (window.RT_AI && window.RT_AI.update && window.RT_Track) ? window.RT_Track.getInfo(trackObj.id) : null;
+    if (aiInfo) {
+      window.RT_AI.update(race.rivals, race, aiInfo, dt, {
+        playerZ: race.z, playerX: race.x, playerSpeed: race.speed, mode: state.selectedMode, time: race.timeElapsed
+      });
+    }
     for (const r of race.rivals) {
-      if (r.isPolice) {
-        // Police chase player aggressively
+      if (aiInfo) {
+        if (r.isPolice && Math.abs(r.z - race.z) < 12) nearbyPolice++;
+      } else if (r.isPolice) {
+        // Fallback: police chase player aggressively
         const targetZ = race.z + (r.id % 2 === 0 ? 6 : -5);
         r.speed += (targetZ > r.z ? -40 : 65) * dt;
         r.speed = Math.max(120, Math.min(315, r.speed));
@@ -1733,7 +1821,7 @@ function update(dt) {
         r.x += Math.sign(race.x - r.x) * 0.45 * dt;
         if (Math.abs(r.z - race.z) < 12) nearbyPolice++;
       } else {
-        // Smart AI racers rubberband & weave
+        // Fallback: simple rubberband AI
         const diff = race.z - r.z;
         const target = r.baseSpeed + Math.max(-25, Math.min(35, diff * 0.25));
         r.speed += (target - r.speed) * dt * 1.5;
@@ -1756,6 +1844,7 @@ function update(dt) {
         r.x = Math.max(-0.82, Math.min(0.82, r.x - pushDir * 0.10));
         audio.playCrash();
         triggerCommentary('crash');
+        if (race.use3D && window.RT_Engine) window.RT_Engine.burst('crash');
       } else if (!r.nearMissed && dz < 8 && dx >= 0.24 && dx < 0.42 && race.speed > 130) {
         r.nearMissed = true;
         race.bonusCoins += 50;
@@ -1766,6 +1855,8 @@ function update(dt) {
     const newPos = computePlayerPosition();
     if (newPos < prevPos) {
       triggerCommentary(newPos === 1 ? 'first' : 'overtake');
+    } else if (prevPos === 1 && newPos > 1) {
+      triggerCommentary('lostLead');
     }
 
     // Police Chase Timer & Box-in check
@@ -1797,6 +1888,8 @@ function update(dt) {
           finishRace(true);
           return;
         }
+        if (race.lap === race.totalLaps) triggerCommentary('finalLap', true);
+        else triggerCommentary('lap', false, { lap: race.lap, total: race.totalLaps });
       }
     }
 
@@ -2264,7 +2357,8 @@ function drawMinimap() {
   const S = mc.width;
   mctx.clearRect(0, 0, S, S);
   const track = getCurrentTrack();
-  const pts = TRACK_SHAPES[track.id] || TRACK_SHAPES.mumbai;
+  const mapInfo = (window.RT_Track && window.RT_Track.getInfo) ? window.RT_Track.getInfo(track.id) : null;
+  const pts = (mapInfo && mapInfo.minimap) ? mapInfo.minimap : (TRACK_SHAPES[track.id] || TRACK_SHAPES.mumbai);
   const pad = S * 0.17;
   const map = pts.map(p => [pad + (p[0] / 100) * (S - pad * 2), pad + (p[1] / 100) * (S - pad * 2)]);
   const trace = () => {
@@ -2317,8 +2411,15 @@ function mainLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  if (race.active) drawRace();
-  else drawShowroom();
+  if (race.active) {
+    if (race.use3D && window.RT_Engine) window.RT_Engine.frame(dt);
+    else drawRace();
+  } else {
+    if (window.RT_Engine && window.RT_Engine.isRunning && window.RT_Engine.isRunning()) {
+      try { window.RT_Engine.stop(); } catch (e) {}
+    }
+    drawShowroom();
+  }
   requestAnimationFrame(mainLoop);
 }
 
@@ -2725,6 +2826,8 @@ document.getElementById('goals-list').addEventListener('click', e => {
 });
 document.getElementById('btn-quit-race').onclick = () => {
   race.active = false;
+  if (window.RT_Engine) { try { window.RT_Engine.stop(); } catch (e) {} }
+  race.use3D = false;
   stopCountdown();
   clearKeys();
   audio.stopEDM();
@@ -2818,14 +2921,47 @@ document.getElementById('vol-slider').oninput = (e) => {
 document.getElementById('btn-mute-toggle').onclick = (e) => {
   state.muted = !state.muted;
   audio.setVolume(state.volume);
+  if (state.muted && window.RT_Voice && window.RT_Voice.stop) window.RT_Voice.stop();
   e.currentTarget.textContent = state.muted ? 'SOUND: MUTED' : 'SOUND: ON';
   saveState();
 };
-document.getElementById('btn-test-voice').onclick = () => triggerCommentary('overtake', true);
+document.getElementById('btn-test-voice').onclick = () => {
+  if (window.RT_Voice && window.RT_Voice.test) window.RT_Voice.test();
+  else triggerCommentary('overtake', true);
+};
 document.getElementById('btn-reset-save').onclick = () => {
   if (!window.confirm('Reset all progress (coins, cars, level, settings)?')) return;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('raftaar_save_v1'); } catch (e) {}
   window.location.reload();
+};
+
+// --- 3D GRAPHICS FX MODE (AUTO / CINEMATIC / PERFORMANCE) ---
+const FX_MODES = [
+  { id: 'auto', label: 'AUTO (ADAPTIVE)' },
+  { id: 'full', label: 'CINEMATIC' },
+  { id: 'performance', label: 'PERFORMANCE' }
+];
+function fxModeLabel() {
+  const m = FX_MODES.find(x => x.id === state.fxMode) || FX_MODES[0];
+  return m.label;
+}
+function updateFxStatus(label, level, fps) {
+  const el = document.getElementById('fx-status');
+  if (!el) return;
+  const eng = window.RT_Engine;
+  const running = !!(eng && eng.isRunning && eng.isRunning());
+  if (!eng || eng.available === false || (!label && !running)) { el.textContent = '2D FALLBACK'; return; }
+  const q = label || eng.getQuality();
+  el.textContent = fps ? `${q} • ${Math.max(1, Math.round(fps))} FPS` : q;
+}
+document.getElementById('btn-fx-mode').onclick = (e) => {
+  audio.uiClick();
+  const i = Math.max(0, FX_MODES.findIndex(m => m.id === state.fxMode));
+  state.fxMode = FX_MODES[(i + 1) % FX_MODES.length].id;
+  e.currentTarget.textContent = `3D FX: ${fxModeLabel()}`;
+  if (window.RT_Engine && window.RT_Engine.setQualityMode) window.RT_Engine.setQualityMode(state.fxMode, updateFxStatus);
+  if (state.fxMode !== 'auto' && !race.active) updateFxStatus();
+  saveState();
 };
 
 // Apply saved progress/settings to the UI on boot
@@ -2839,6 +2975,8 @@ document.getElementById('btn-reset-save').onclick = () => {
   document.getElementById('btn-upg-spoiler').textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
   document.getElementById('btn-upg-exhaust').textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
   document.getElementById('btn-upg-tune').textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
+  document.getElementById('btn-fx-mode').textContent = `3D FX: ${fxModeLabel()}`;
+  if (window.RT_Engine && window.RT_Engine.setQualityMode) window.RT_Engine.setQualityMode(state.fxMode, updateFxStatus);
   syncDailyButton();
 })();
 

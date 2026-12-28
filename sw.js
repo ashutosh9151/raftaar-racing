@@ -1,5 +1,5 @@
 /* RAFTAAR: Jahan Rukna Mana Hai - Service Worker (offline PWA support) */
-const CACHE_NAME = 'raftaar-racing-v7';
+const CACHE_NAME = 'raftaar-racing-v8';
 
 // Resolve paths relative to the SW scope (works on GitHub Pages sub-paths like /raftaar-racing/)
 function scopeUrl(path) {
@@ -26,6 +26,13 @@ self.addEventListener('install', (event) => {
     './js/glb-car.js',
     './js/cars3d.js',
     './js/vehicle-renderer.js',
+    './js/textures.js',
+    './js/car-loft.js',
+    './js/track3d.js',
+    './js/ai3d.js',
+    './js/fx3d.js',
+    './js/voice.js',
+    './js/engine3d.js',
     './assets/models/ferrari.glb',
     './assets/fonts/fonts.css',
     './assets/fonts/rajdhani-600.woff2',
