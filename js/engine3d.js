@@ -14,7 +14,7 @@
     window.RT_Engine = {
       available: false, start: function () { return false; }, stop: function () {},
       frame: function () {}, setQualityMode: function () {}, getQuality: function () { return '2D'; },
-      burst: function () {}, sampleInto: function () {}, isRunning: function () { return false; }
+      burst: function () {}, kick: function () {}, sampleInto: function () {}, isRunning: function () { return false; }
     };
     return;
   }
@@ -625,6 +625,21 @@
     });
   }
 
+  // Damaged engine (>70%) — thick grey smoke pouring from the hood
+  function emitEngineSmoke() {
+    if (!playerCar || !smoke) return;
+    const p = playerCar.position;
+    const t = playerCar.userData._lastTan || vTan;
+    smoke.emit({
+      x: p.x + t.x * 1.25 + (Math.random() - 0.5) * 0.35, y: 0.78 + Math.random() * 0.2, z: p.z + t.z * 1.25 + (Math.random() - 0.5) * 0.35,
+      vx: -t.x * (1.0 + Math.random() * 1.6) + (Math.random() - 0.5) * 0.9,
+      vy: 1.1 + Math.random() * 1.1,
+      vz: -t.z * (1.0 + Math.random() * 1.6) + (Math.random() - 0.5) * 0.9,
+      life: 0.55 + Math.random() * 0.55, size: 0.26 + Math.random() * 0.12, sizeEnd: 1.5 + Math.random() * 0.8,
+      r: 0.16, g: 0.17, b: 0.2, alpha: 0.5, gravity: -1.1, drag: 1.25
+    });
+  }
+
   /* ------------------------------ FRAME ----------------------------------- */
   function frame(dt) {
     if (!running || !getState || !renderer) return;
@@ -639,14 +654,19 @@
 
     /* ---- player car placement ---- */
     const sPlayer = ((st.z % L) + L) % L;
-    const steer = clamp(st.steer || 0, -1, 1);
+    const steer = clamp(st.steerSm != null ? st.steerSm : (st.steer || 0), -1, 1);
+    const heading = clamp(st.heading || 0, -0.75, 0.75);
+    const latV = clamp(st.vx || 0, -3, 3);
+    const wob = clamp(st.wobble || 0, 0, 1.4);
     const brake = st.braking ? 1 : 0;
     accelSmooth += (((st.speed - lastSpeed) / Math.max(dt, 0.001)) * 0.002 - accelSmooth) * Math.min(1, dt * 6);
     lastSpeed = st.speed;
     const accelVis = clamp(accelSmooth, -1, 1);
-    const roll = steer * (0.035 + speedN * 0.045) * (st.drifting ? 1.5 : 1);
-    const pitch = brake * 0.038 + (accelVis > 0 ? -accelVis * 0.022 : 0) - clamp((st.airY || 0) * 0.06, 0, 0.15);
-    const yawVis = steer * (0.1 + speedN * 0.06) * (st.drifting ? 1.7 : 1);
+    // Steering now visibly yaws + rolls the car; heading comes straight from lateral physics
+    const roll = steer * (0.05 + speedN * 0.08) * (st.drifting ? 1.8 : 1) + clamp(latV * 0.035, -0.08, 0.08);
+    const pitch = brake * 0.045 + (accelVis > 0 ? -accelVis * 0.022 : 0) - clamp((st.airY || 0) * 0.06, 0, 0.15);
+    const wobYaw = Math.sin(time * 38) * wob * (0.05 + speedN * 0.09);
+    const yawVis = heading + steer * (0.04 + speedN * 0.035) * (st.drifting ? 0.9 : 1) + wobYaw;
     // engine-smoothed throttle/brake for steering visual
     const pWorld = placeOnTrack(playerCar, info, sPlayer, st.x, clamp(st.airY || 0, 0, 3) * 0.38, yawVis, roll, pitch, dt, st.speed, st);
     playerCar.userData._lastTan = { x: pWorld.tx, z: pWorld.tz };
@@ -710,6 +730,7 @@
     if (st.nitroActive) {
       if (rnd() < dt * 50 * emitMul) emitNitroEmber();
     }
+    if ((st.damage || 0) > 70 && st.speed > 25 && rnd() < dt * 24 * emitMul) emitEngineSmoke();
     // minor sparkle when scraping kerb edge at high speed
     if (!st.offroad && Math.abs(st.x) > 0.88 && st.speed > 120 && rnd() < dt * 20 * emitMul) {
       emitSpark(st.x > 0 ? 1 : -1);
@@ -745,17 +766,25 @@
       );
       vLook.set(vPos.x + tanX * 1.5, vPos.y + 0.85, vPos.z + tanZ * 1.5);
     } else {
-      const dist = 7.2 + speedN * 1.7;
-      const height = 2.95 + speedN * 0.3;
+      // The chase camera swings partway toward the car's heading so steering and
+      // drifting read clearly while the road bends naturally behind the car.
+      const ch = heading * 0.62;
+      const ccos = Math.cos(ch), csin = Math.sin(ch);
+      const fx = tanX * ccos + sideX * csin, fz = tanZ * ccos + sideZ * csin;
+      const rx = sideX * ccos - tanX * csin, rz = sideZ * ccos - tanZ * csin;
+      const dist = 7.0 + speedN * 1.75;
+      const height = 2.9 + speedN * 0.32;
+      const camSide = steer * 0.55 + latV * 0.42 + st.x * 0.85;
+      const lookSide = latV * 0.75 + heading * 1.4;
       vTmp.set(
-        vPos.x - tanX * dist - sideX * (steer * 0.9 + st.x * 0.9),
+        vPos.x - fx * dist - rx * camSide,
         vPos.y * 0.55 + height,
-        vPos.z - tanZ * dist - sideZ * (steer * 0.9 + st.x * 0.9)
+        vPos.z - fz * dist - rz * camSide
       );
       vLook.set(
-        vPos.x + tanX * (9 + speedN * 9) + sideX * (st.x * 1.4),
-        vPos.y * 0.45 + 1.15,
-        vPos.z + tanZ * (9 + speedN * 9) + sideZ * (st.x * 1.4)
+        vPos.x + fx * (8.5 + speedN * 9.5) + rx * lookSide,
+        vPos.y * 0.45 + 1.12,
+        vPos.z + fz * (8.5 + speedN * 9.5) + rz * lookSide
       );
     }
     if (!camReady) {
@@ -768,12 +797,13 @@
       camLook.lerp(vLook, 1 - Math.exp(-dt * 9));
     }
     if (camera.position.y < 0.55) camera.position.y = 0.55;
-    // camera shake from nitro / crashing
+    // camera shake from nitro / crashing / collision wobble
     camShake = Math.max(0, camShake - dt * 2.4);
     if (st.nitroActive) camShake = Math.max(camShake, 0.12);
-    if (camShake > 0.005) {
-      camera.position.x += (Math.random() - 0.5) * camShake * 0.35;
-      camera.position.y += (Math.random() - 0.5) * camShake * 0.28;
+    if (camShake > 0.005 || wob > 0.01) {
+      const amp = camShake * 0.35 + wob * 0.22;
+      camera.position.x += (Math.random() - 0.5) * amp;
+      camera.position.y += (Math.random() - 0.5) * amp * 0.8;
     }
     camera.lookAt(camLook);
 
@@ -805,7 +835,7 @@
     /* ---- render ---- */
     const en = postfx.enabled;
     const motionOn = !!en.motion;
-    const motionVec = [steer * 0.018 * speedN, 0];
+    const motionVec = [(steer * 0.6 + heading * 0.55) * 0.022 * speedN, 0];
     // radial zoom blur grows with speed, fades slightly when almost stopped
     const radial = motionOn ? (0.006 + 0.034 * speedN + (st.nitroActive ? 0.022 : 0)) : 0;
     // flash decays
@@ -850,6 +880,7 @@
     stop: stop,
     frame: frame,
     burst: burst,
+    kick: function (amount) { camShake = Math.max(camShake, clamp(Number(amount) || 0.35, 0, 1.2)); },
     setQualityMode: setQualityMode,
     getQuality: qualityLabel,
     getStats: function () {

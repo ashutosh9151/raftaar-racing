@@ -70,14 +70,16 @@ The commentary system in `js/voice.js` (`RT_Voice`, the "Voice Director") replac
 ## Game Features
 
 - **Acoustic-first Web Audio engine** — multi-gear engine synthesised from each vehicle's pitch value, turbo whistle, nitro bass drop, wind rush, crash, police sirens and adaptive EDM.
-- **Real track physics** — per-track curvature and centrifugal drift, off-road speed penalties, curb drag, drifting (brake + steer at speed) that recharges nitro, ramp jumps and jump coins.
+- **Real arcade steering physics** — corners have genuine curvature that pushes the car outward unless you steer into the apex; steering builds lateral velocity and body yaw, drifting (brake + steer at speed) loosens grip and recharges nitro, and off-road excursions add heavy drag.
+- **Solid collisions & damage** — hitting barriers or rivals costs speed, adds damage, bounces the car back with a camera shake and screen flash; rivals hold their racing line instead of auto-dodging, while clean close passes still pay a near-miss bonus. Above 70% damage the engine smokes and top speed / acceleration are reduced.
 - **Career mode** — 50 events from Rookie to Legend with coin rewards and stage progression.
 - **Rival Challenge (VS)** — each track/mode has a named rival with stats and a taunt; challenge them straight from the home card.
 - **Daily Goals & Daily Bonus** — four daily tasks (finish a race, win a race, fire Nitro five times, hit 280 KM/H) with claimable coin rewards, plus a once-a-day bonus.
-- **Garage** — two-column customiser with paint, neon underglow, rims, spoilers and exhaust styles, engine/turbo/tires/nitro upgrades and a power score.
+- **Garage 2.0** — a full-screen showroom listing all 16 machines (locked ones previewable in full 3D), with ALL / CARS / BIKES / OWNED filters, an explicit BUY or EQUIP action so nothing is purchased by accident, and a customise panel with paint, neon underglow, rims, spoilers, exhaust styles, engine/turbo/tires/nitro upgrades and a power score.
+- **Game-style home lobby** — compact top status bar, the selected machine on a 3D turntable, mode strip, clickable circuit and Daily Goals / Rival VS cards, and a dominant RACE NOW dock with quick GARAGE and CIRCUITS access.
 - **Auto-save** — coins, XP, level, career stage, owned vehicles, upgrades, cosmetics, audio, language and 3D FX mode are stored in `localStorage`. Vehicles unlock at their required level before they can be bought.
 - **Offline-first PWA** — the service worker (`sw.js`) pre-caches the full app shell and runtime-caches the rest, so the game runs without a network after the first load.
-- **Mobile-first controls** — compact inline-SVG UI, large touch pedals with pointer-cancel handling, safe-area padding for notches and a wake lock so the screen does not sleep mid-race.
+- **Mobile-first controls** — compact inline-SVG UI, large 64px+ steering and pedal buttons with clear press feedback, a first-race controls hint during the countdown, safe-area padding for notches and a wake lock so the screen does not sleep mid-race.
 
 ---
 
@@ -89,7 +91,7 @@ The commentary system in `js/voice.js` (`RT_Voice`, the "Voice Director") replac
 | Brake / initiate drift | `S` / `↓` | **BRAKE / DRIFT** button |
 | Steer left / right | `A` / `D` / `←` / `→` | **◀ / ▶** buttons |
 | Ignite Nitro | `Space` | **IGNITE NITRO** |
-| Rotate garage showroom | Click & drag | Touch & drag |
+| Rotate lobby showroom / garage preview | Click & drag | Touch & drag |
 | Exit race | — | Pause icon button in the HUD |
 
 ---

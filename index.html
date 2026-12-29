@@ -107,7 +107,7 @@
     margin-top: 2px;
   }
   .boot-logo { margin: 4px 0 0; line-height: 0; }
-  .boot-logo img { width: min(400px, 78vw); height: auto; display: block; filter: drop-shadow(0 6px 26px rgba(255, 150, 0, 0.32)); }
+  .boot-logo img { width: min(440px, 84vw); max-height: 42vh; height: auto; display: block; filter: drop-shadow(0 6px 26px rgba(255, 150, 0, 0.32)); }
   .boot-sub { font-size: 11px; letter-spacing: 0.20em; color: #b9c8e6; margin-top: 4px; font-weight: 700; }
   .bar-wrap {
     width: min(420px, 86vw); height: 8px; background: rgba(255, 255, 255, 0.1);
@@ -584,6 +584,408 @@
       padding-bottom: calc(8px + env(safe-area-inset-bottom));
     }
   }
+
+  /* ==========================================================================
+     RAFTAAR LOBBY 2.0 — game-style home, responsive desktop / mobile / landscape
+     ========================================================================== */
+  #main-menu.overlay { padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); gap: 10px; justify-content: flex-start; }
+  #main-menu .top-bar { flex-wrap: nowrap; gap: 8px; position: relative; z-index: 4; flex: none; }
+  #main-menu .top-left, #main-menu .top-right { flex-wrap: nowrap; }
+  .lobby-icon-btn { height: 36px; padding: 0 12px; border-radius: 11px; font-size: 12px; gap: 6px; }
+  .lobby-icon-btn .ico { font-size: 15px; }
+  .lobby-stage { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; }
+  .lobby-logo { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: min(330px, 28vw); pointer-events: none; opacity: .97; filter: drop-shadow(0 8px 24px rgba(255, 150, 0, 0.24)); }
+  .lobby-logo img { width: 100%; height: auto; display: block; }
+
+  #main-menu .home-main { display: contents; }
+  #main-menu .hero-panel {
+    position: absolute; left: max(12px, calc(50% - 560px)); bottom: 152px; width: 292px; z-index: 3;
+    padding: 12px 13px 10px 15px; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(150deg, rgba(13, 18, 32, 0.86), rgba(8, 11, 19, 0.72));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  #main-menu .hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  #main-menu .hero-panel .eyebrow { font-size: 9px; letter-spacing: .14em; }
+  #main-menu .hero-head .power-chip { padding: 4px 8px; border-radius: 9px; }
+  #main-menu .hero-head .power-num { font-size: 14px; }
+  #main-menu .hero-name { font-size: clamp(20px, 1.5vw + 1.1vh, 27px); line-height: 1.04; margin: 4px 0 8px; }
+  #main-menu .hero-track { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-bottom: 8px; min-width: 0; }
+  .hero-track-btn { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; font-family: inherit; cursor: pointer; text-align: left; }
+  .hero-track-btn .hero-track-go { margin-left: auto; color: var(--gold); font-size: 12px; flex: none; }
+  .hero-track-btn:active { transform: scale(0.985); }
+  #main-menu .hero-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 11px; row-gap: 5px; }
+  #main-menu .hstat { grid-template-columns: 42px minmax(0, 1fr) 20px; gap: 5px; font-size: 8.5px; }
+  #main-menu .hero-hint { margin-top: 8px; font-size: 9px; opacity: .82; }
+
+  .lobby-side { position: absolute; right: max(12px, calc(50% - 560px)); top: calc(50% - 26px); transform: translateY(-50%); width: 252px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
+  .lobby-mini-card {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; cursor: pointer;
+    font-family: inherit; color: var(--text); padding: 9px 10px; border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: linear-gradient(180deg, rgba(18, 25, 42, 0.88), rgba(8, 11, 19, 0.84));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .lobby-mini-card:active { transform: scale(0.985); }
+  .lobby-mini-ico { width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 180, 0, 0.14); color: var(--gold); font-size: 16px; flex: none; }
+  .lobby-mini-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .lobby-mini-copy b { font-size: 12px; letter-spacing: 0.06em; color: #fff; }
+  .lobby-mini-copy small { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+  .lobby-mini-copy small.ready { color: var(--gold); }
+  .lobby-mini-go { color: var(--gold); font-size: 12px; flex: none; display: inline-flex; }
+  #main-menu .rival-card { width: 100%; padding: 9px 10px; border-radius: 14px; display: flex; flex-direction: row; align-items: center; gap: 9px; background: linear-gradient(120deg, rgba(255, 180, 0, 0.16), rgba(120, 40, 255, 0.16) 55%, rgba(0, 212, 255, 0.12)); }
+  #main-menu .rival-card .rival-avatar { width: 34px; height: 34px; border-radius: 11px; font-size: 11px; }
+  #main-menu .rival-card .rival-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  #main-menu .rival-card .rival-info small { font-size: 8px; letter-spacing: 0.14em; color: var(--gold); font-weight: 800; }
+  #main-menu .rival-card .rival-info b { font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main-menu .rival-card .rival-info span { font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main-menu .rival-card .rival-vs { font-size: 15px; color: var(--gold); flex: none; text-shadow: 0 0 12px rgba(255, 180, 0, 0.5); }
+
+  .lobby-dock { width: min(1120px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 4; flex: none; }
+  .dock-top { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+  .plate-btn {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 13px; cursor: pointer;
+    color: var(--text); font-family: inherit; text-align: left; flex: 0 1 250px; min-width: 0;
+  }
+  .plate-btn:active { transform: scale(0.985); }
+  .plate-btn .ico { color: var(--xenon); font-size: 16px; }
+  .plate-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .plate-copy small { font-size: 8px; letter-spacing: 0.14em; color: var(--gold); font-weight: 800; }
+  .plate-copy strong { font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plate-change { font-size: 8.5px; font-weight: 900; color: var(--gold); letter-spacing: 0.08em; background: rgba(255, 180, 0, 0.12); border: 1px solid rgba(255, 180, 0, 0.3); padding: 3px 6px; border-radius: 6px; flex: none; }
+  #main-menu .menu-grid { flex: 1 1 auto; display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px; }
+  #main-menu .menu-grid::-webkit-scrollbar { display: none; }
+  #main-menu .mode-card { flex: 1 1 0; min-width: 104px; padding: 7px 9px; border-radius: 12px; gap: 7px; background: rgba(10, 15, 27, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #main-menu .mode-ico { width: 28px; height: 28px; font-size: 14px; border-radius: 9px; }
+  #main-menu .mode-copy b { font-size: 11px; }
+  #main-menu .mode-copy small { font-size: 8.5px; }
+  #main-menu .mode-card.active { border-color: rgba(255, 180, 0, 0.85); background: linear-gradient(135deg, rgba(255, 180, 0, 0.26), rgba(255, 42, 69, 0.16)); }
+  #main-menu .home-actions { gap: 8px; display: flex; align-items: center; justify-content: center; }
+  #main-menu .btn-action { padding: 9px 14px; border-radius: 14px; background: rgba(10, 15, 27, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); flex: 0 0 auto; }
+  #main-menu .btn-action .ico { font-size: 20px; }
+  #main-menu .btn-action span { font-size: 11.5px; gap: 1px; }
+  #main-menu .btn-action small { font-size: 8px; }
+  #main-menu .btn-race-now { flex: 1 1 240px; max-width: 420px; padding: 9px 22px; border-radius: 15px; gap: 9px; font-size: 16px; }
+  #main-menu .btn-race-now .ico { font-size: 18px; }
+  #main-menu .btn-race-now span { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.05; }
+  #main-menu .btn-race-now small { font-family: 'Rajdhani', sans-serif; font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em; opacity: 0.92; }
+
+  .modal-goals { width: min(480px, 94vw); }
+  .modal-goals .goals-card { box-shadow: none; background: rgba(255, 255, 255, 0.035); margin-top: 4px; }
+
+  /* ===== Garage 2.0 (full-screen game garage) ===== */
+  .garage-screen {
+    position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 50% at 22% 42%, rgba(255, 140, 20, 0.10), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 60%, rgba(0, 180, 255, 0.10), transparent 72%),
+      linear-gradient(160deg, #0c1220 0%, #07090e 58%, #05070c 100%);
+  }
+  .garage-head { display: flex; align-items: center; gap: 10px; width: min(1240px, 100%); margin: 0 auto; flex: none; }
+  .garage-back { height: 36px; padding: 0 12px; gap: 4px; font-size: 12px; flex: none; }
+  .garage-back .ico { font-size: 15px; }
+  .garage-head-title { flex: 1 1 auto; min-width: 0; }
+  .garage-head-title .modal-title { font-size: clamp(15px, 1.2vw + 1vh, 21px); margin: 0; }
+  .garage-head-title .modal-sub { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .garage-wallet { display: flex; align-items: center; gap: 6px; flex: none; }
+  .garage-body { flex: 1 1 auto; min-height: 0; width: min(1240px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 10px; }
+  .garage-stage {
+    position: relative; min-height: 0; border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: radial-gradient(ellipse 70% 55% at 50% 42%, #202b46 0%, #111827 48%, #070a12 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  #garage-preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #garage-preview-canvas:active { cursor: grabbing; }
+  .garage-stage-top { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
+  .garage-class { font-size: 9px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold); background: rgba(8, 12, 20, 0.62); border: 1px solid rgba(255, 180, 0, 0.3); padding: 4px 8px; border-radius: 8px; }
+  .garage-lock-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 900; letter-spacing: 0.07em; color: #ffd0d6; background: rgba(160, 20, 40, 0.74); border: 1px solid rgba(255, 110, 130, 0.5); padding: 4px 8px; border-radius: 8px; }
+  .garage-lock-badge .ico { font-size: 11px; }
+  .garage-lock-badge.available { color: #ffe3a3; background: rgba(90, 58, 8, 0.74); border-color: rgba(255, 190, 70, 0.45); }
+  .garage-stage-info { position: absolute; left: 12px; right: 12px; bottom: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(160deg, rgba(9, 13, 24, 0.86), rgba(8, 11, 19, 0.72)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.10); pointer-events: none; z-index: 2; }
+  .garage-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .garage-name { font-size: clamp(19px, 1.5vw + 1.2vh, 28px); line-height: 1.05; color: #fff; background: linear-gradient(180deg, #ffffff, #ffd27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .garage-name-row .power-chip { flex: none; padding: 4px 8px; border-radius: 9px; }
+  .garage-view-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 4px; margin-top: 6px; }
+  .garage-view-stats .hstat { grid-template-columns: 46px minmax(0, 1fr) 22px; gap: 5px; font-size: 9px; }
+  .garage-view-note { margin-top: 6px; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.03em; }
+  .garage-view-note.warn { color: #ffc46b; }
+  .garage-view-note.ok { color: var(--green); }
+  .garage-drag-hint { position: absolute; right: 12px; top: 42px; display: flex; align-items: center; gap: 4px; font-size: 8.5px; color: rgba(255, 255, 255, 0.5); letter-spacing: 0.08em; pointer-events: none; z-index: 2; }
+  .garage-drag-hint .ico { font-size: 10px; }
+  .garage-panel { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .garage-action-row { display: flex; gap: 8px; flex: none; }
+  .garage-action-row #btn-garage-primary { flex: 1 1 auto; min-width: 0; padding: 11px 14px; font-size: 13px; border-radius: 12px; }
+  .garage-action-row #btn-garage-customize-toggle { flex: none; padding: 10px 12px; font-size: 11px; gap: 5px; }
+  .garage-tabs { display: flex; gap: 5px; flex: none; overflow-x: auto; scrollbar-width: none; }
+  .garage-tabs::-webkit-scrollbar { display: none; }
+  .garage-tab { flex: 1 0 auto; cursor: pointer; font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; white-space: nowrap; }
+  .garage-tab b { color: #fff; font-size: 10.5px; }
+  .garage-tab.active { color: var(--gold); border-color: rgba(255, 180, 0, 0.6); background: rgba(255, 180, 0, 0.13); }
+  .garage-tab.active b { color: var(--gold); }
+  .garage-roster { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; align-content: start; padding-right: 2px; overscroll-behavior: contain; }
+  .veh-card { cursor: pointer; border-radius: 13px; padding: 7px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease; }
+  .veh-card:active { transform: scale(0.985); }
+  .veh-card:hover { border-color: rgba(255, 180, 0, 0.4); }
+  .veh-card.viewing { border-color: rgba(34, 211, 238, 0.8); background: rgba(34, 211, 238, 0.08); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25); }
+  .veh-card.equipped { border-color: rgba(255, 180, 0, 0.75); }
+  .veh-card.locked .veh-thumb-wrap canvas { filter: saturate(0.72) brightness(0.84); }
+  .veh-thumb-wrap { position: relative; height: 66px; border-radius: 9px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #2a3654 0%, #131a2b 62%, #0a0e18 100%); border: 1px solid rgba(255, 255, 255, 0.07); display: flex; align-items: center; justify-content: center; }
+  .veh-thumb-canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+  .garage-action-row .btn:disabled { opacity: 0.55; }
+  .garage-action-row .btn:active:not(:disabled) { transform: scale(0.985); }
+  .veh-thumb-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--c, #ffb400); font-size: 28px; }
+  .veh-thumb-wrap.has-thumb .veh-thumb-fallback { display: none; }
+  .veh-badge { position: absolute; left: 5px; top: 5px; font-size: 7.5px; font-weight: 900; letter-spacing: 0.05em; padding: 2px 5px; border-radius: 5px; background: rgba(6, 10, 18, 0.78); color: #dbe6ff; border: 1px solid rgba(255, 255, 255, 0.16); }
+  .veh-badge.owned { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+  .veh-badge.equipped { color: #1b1002; background: linear-gradient(135deg, #ffc233, #ff7a1a); border-color: transparent; }
+  .veh-badge.locked { color: #ffb3be; border-color: rgba(255, 90, 110, 0.4); }
+  .veh-badge.available { color: #ffe08a; border-color: rgba(255, 180, 0, 0.45); }
+  .veh-card-name { font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .veh-card-meta { font-size: 8.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .veh-card-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; row-gap: 3px; }
+  .veh-card-stats .vstat { grid-template-columns: 20px minmax(0, 1fr); font-size: 7.5px; gap: 4px; }
+  .veh-card-stats .stat-bar { height: 4px; }
+  .garage-customize { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: 15px; padding: 11px 12px; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+  .garage-customize-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .garage-customize-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .cust-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .cust-block-wide { grid-column: 1 / -1; }
+  .garage-customize .swatches { gap: 6px; }
+  .garage-customize .swatch { width: 28px; height: 28px; }
+  .garage-customize .upgrade-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .garage-customize .upg-row { padding: 6px 8px; }
+  .cust-tune-row { display: flex; align-items: center; gap: 8px; }
+  .cust-tune-row .btn { flex: 1 1 auto; }
+  .garage-style-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .garage-style-btns .btn { font-size: 9.5px; padding: 8px 6px; white-space: normal; }
+  .garage-panel.customize-open .garage-tabs, .garage-panel.customize-open .garage-roster { display: none; }
+
+  /* ===== Race feedback: hit flash, control hint, bigger touch controls ===== */
+  .hit-flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 26; background: radial-gradient(ellipse at 50% 55%, rgba(255, 40, 60, 0) 35%, rgba(255, 30, 55, 0.55) 100%); }
+  .hit-flash.on { animation: hitFlash 0.32s ease-out; }
+  @keyframes hitFlash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+  .race-hint {
+    position: fixed; left: 50%; top: 41%; transform: translate(-50%, -50%);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px;
+    width: max-content; max-width: min(660px, 92vw); padding: 10px 14px; border-radius: 14px;
+    background: rgba(7, 10, 18, 0.86); border: 1px solid rgba(255, 180, 0, 0.36);
+    color: #e8eefc; font-size: clamp(10px, 0.5vw + 0.9vh, 12.5px); font-weight: 700; letter-spacing: 0.02em;
+    text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    pointer-events: none; z-index: 27;
+  }
+  .race-hint b { color: var(--gold); font-weight: 900; }
+  .race-hint kbd { display: inline-block; padding: 1px 6px; margin: 0 1px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24); font-family: inherit; font-size: 0.92em; font-weight: 900; color: #fff; }
+  .race-hint .hint-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 180, 0, 0.65); }
+  .race-hint .hint-line { flex: 1 0 100%; color: #ffe08a; font-weight: 800; font-size: .95em; letter-spacing: 0.03em; }
+  .steer-btn { width: 66px; height: 66px; font-size: 24px; }
+  .steer-btn .ico { width: 26px; height: 26px; }
+  .gas-btn { width: 74px; height: 74px; }
+  .gas-btn .ico { width: 24px; height: 24px; }
+  .brake-btn { width: 62px; height: 62px; }
+  .steer-btn.pressed, .touch-btn.pressed { transform: scale(0.92); background: rgba(255, 180, 0, 0.38); border-color: rgba(255, 210, 120, 0.8); box-shadow: 0 0 18px rgba(255, 170, 0, 0.35); }
+  .pedal.pressed { transform: scale(0.93); }
+
+  /* ===== Lobby responsive: stacked portrait / narrow window ===== */
+  @media (max-width: 900px) and (min-height: 481px), (orientation: portrait) {
+    #main-menu.overlay { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+    .lobby-logo { display: none; }
+    #main-menu .top-bar { gap: 6px; }
+    #main-menu .top-left { gap: 5px; }
+    #main-menu .top-right { gap: 5px; }
+    #main-menu .brand-chip { padding: 3px 8px 3px 3px; }
+    #main-menu .brand-word { font-size: 12px; }
+    #main-menu .pill { height: 34px; padding: 0 9px; font-size: 12px; }
+    #main-menu .lobby-icon-btn { height: 36px; width: 38px; padding: 0; justify-content: center; }
+    #main-menu .lobby-icon-btn > span { display: none; }
+    #main-menu .lobby-icon-btn .ico { font-size: 16px; }
+    #main-menu .top-right .btn { height: 36px; }
+    #main-menu #pwa-install-btn.show { display: inline-flex; }
+    .lobby-stage { min-height: 120px; }
+    #main-menu .home-main { display: flex; flex-direction: column; gap: 8px; flex: none; width: 100%; position: relative; z-index: 3; }
+    #main-menu .hero-panel { position: relative; left: auto; bottom: auto; width: 100%; padding: 10px 12px 9px 14px; border-radius: 15px; }
+    #main-menu .hero-name { font-size: clamp(20px, 4.8vw, 26px); margin: 3px 0 6px; }
+    #main-menu .hero-stats { column-gap: 12px; row-gap: 4px; }
+    #main-menu .hstat { grid-template-columns: 42px minmax(0, 1fr) 22px; font-size: 9px; }
+    #main-menu .hero-hint { display: none; }
+    .lobby-side { position: relative; right: auto; top: auto; transform: none; width: 100%; flex-direction: row; gap: 8px; }
+    .lobby-side > * { flex: 1 1 0; min-width: 0; }
+    .lobby-mini-card { padding: 8px 9px; border-radius: 12px; }
+    .lobby-mini-ico { width: 30px; height: 30px; font-size: 14px; }
+    .lobby-mini-copy b { font-size: 11px; }
+    .lobby-mini-copy small { font-size: 9px; }
+    #main-menu .rival-card { padding: 8px 9px; border-radius: 12px; }
+    #main-menu .rival-card .rival-avatar { width: 30px; height: 30px; border-radius: 9px; font-size: 10px; }
+    #main-menu .rival-card .rival-info small { display: none; }
+    #main-menu .rival-card .rival-info b { font-size: 11px; }
+    #main-menu .rival-card .rival-info span { font-size: 8.5px; }
+    .lobby-dock { gap: 7px; }
+    .dock-top { flex-direction: column; gap: 6px; }
+    .plate-btn { max-width: none; width: 100%; flex: 0 0 auto; padding: 6px 10px; border-radius: 11px; }
+    .plate-copy strong { font-size: 11px; }
+    #main-menu .menu-grid { width: 100%; flex: none; }
+    #main-menu .mode-card { flex: 0 0 auto; min-width: 130px; padding: 7px 9px; }
+    #main-menu .home-actions { flex-wrap: wrap; gap: 7px; }
+    #main-menu .btn-race-now { order: -1; flex: 1 0 100%; max-width: none; padding: 12px 18px; font-size: 17px; border-radius: 15px; justify-content: center; }
+    #main-menu .btn-race-now .ico { font-size: 20px; }
+    #main-menu .btn-action { flex: 1 1 0; padding: 9px 10px; border-radius: 13px; justify-content: center; min-height: 46px; }
+    #main-menu .btn-action .ico { font-size: 18px; }
+    #main-menu .btn-action span { flex-direction: row; align-items: center; gap: 5px; font-size: 11.5px; }
+    #main-menu .btn-action small { display: none; }
+  }
+  @media (max-width: 520px) and (orientation: portrait), (max-width: 520px) and (max-height: 900px) {
+    #main-menu .brand-word { display: none; }
+    #main-menu .brand-chip { padding: 3px; }
+    #main-menu .level-pill .xp-wrap { display: none; }
+    #main-menu .level-pill { padding: 0 8px 0 6px; }
+  }
+  @media (max-height: 700px) and (orientation: portrait) {
+    #main-menu .hero-stats { display: none; }
+    #main-menu .hero-name { margin-bottom: 2px; }
+  }
+  @media (orientation: portrait) and (max-width: 520px) {
+    #main-menu .hero-track { margin-bottom: 0; }
+  }
+
+  /* ===== Lobby responsive: compact landscape phones ===== */
+  @media (max-height: 480px) and (orientation: landscape) {
+    #main-menu.overlay { padding: calc(7px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(7px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); gap: 5px; }
+    .lobby-logo { display: none; }
+    #main-menu .brand-chip { padding: 3px; }
+    #main-menu .brand-word { display: none; }
+    #main-menu .pill { height: 28px; padding: 0 8px; font-size: 10.5px; }
+    #main-menu .level-pill { padding: 0 8px 0 6px; }
+    #main-menu .level-pill .xp-wrap { display: none; }
+    #main-menu .lobby-icon-btn { height: 28px; width: 30px; padding: 0; justify-content: center; }
+    #main-menu .lobby-icon-btn > span { display: none; }
+    #main-menu .lobby-icon-btn .ico { font-size: 14px; }
+    #main-menu .top-right .btn { height: 28px; }
+    #main-menu #pwa-install-btn.show { display: inline-flex; }
+    #main-menu .hero-panel { left: 10px; bottom: 98px; width: 206px; padding: 6px 8px 6px 10px; border-radius: 12px; }
+    #main-menu .hero-panel .eyebrow { font-size: 8px; letter-spacing: 0.1em; }
+    #main-menu .hero-head .power-chip { padding: 2px 6px; border-radius: 7px; }
+    #main-menu .hero-head .power-num { font-size: 12px; }
+    #main-menu .hero-head .power-lbl { font-size: 6.5px; }
+    #main-menu .hero-name { font-size: 16px; margin: 1px 0 3px; }
+    #main-menu .hero-track { font-size: 9px; margin-bottom: 3px; padding: 3px 6px; }
+    #main-menu .hero-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 2px; }
+    #main-menu .hstat { grid-template-columns: 28px minmax(0, 1fr) 16px; font-size: 7.5px; gap: 4px; }
+    #main-menu .hstat-bar { height: 4px; }
+    #main-menu .hero-hint { display: none; }
+    .lobby-side { right: 10px; top: calc(50% - 8px); transform: translateY(-50%); width: 198px; gap: 5px; }
+    .lobby-mini-card, #main-menu .rival-card { padding: 6px 8px; border-radius: 11px; gap: 7px; }
+    .lobby-mini-ico { width: 27px; height: 27px; font-size: 13px; border-radius: 8px; }
+    .lobby-mini-copy b, #main-menu .rival-card .rival-info b { font-size: 10px; }
+    .lobby-mini-copy small { font-size: 8.5px; }
+    #main-menu .rival-card .rival-avatar { width: 27px; height: 27px; border-radius: 8px; font-size: 9px; }
+    #main-menu .rival-card .rival-info small { display: none; }
+    #main-menu .rival-card .rival-info span { font-size: 8.5px; }
+    .lobby-dock { width: 100%; gap: 5px; }
+    .dock-top { flex-direction: row; align-items: stretch; gap: 6px; }
+    .plate-btn { padding: 4px 7px; border-radius: 10px; flex: 0 1 148px; }
+    .plate-btn .ico { font-size: 13px; }
+    .plate-btn .plate-change { display: none; }
+    .plate-copy small { display: none; }
+    .plate-copy strong { font-size: 10px; }
+    #main-menu .menu-grid { gap: 4px; }
+    #main-menu .mode-card { min-width: 0; flex: 1 1 0; padding: 4px 6px; gap: 5px; border-radius: 10px; }
+    #main-menu .mode-ico { width: 22px; height: 22px; font-size: 11px; border-radius: 7px; }
+    #main-menu .mode-copy b { font-size: 9px; }
+    #main-menu .mode-copy small { display: none; }
+    #main-menu .home-actions { gap: 6px; flex-wrap: nowrap; }
+    #main-menu .btn-action { padding: 6px 10px; border-radius: 11px; }
+    #main-menu .btn-action small { display: none; }
+    #main-menu .btn-action .ico { font-size: 16px; }
+    #main-menu .btn-action span { font-size: 10px; flex-direction: row; }
+    #main-menu .btn-race-now { flex: 1 1 auto; max-width: none; padding: 7px 14px; font-size: 14px; border-radius: 12px; }
+    #main-menu .btn-race-now small { display: none; }
+    #main-menu .btn-race-now span { flex-direction: row; align-items: center; }
+  }
+
+  /* ===== Garage responsive ===== */
+  @media (max-width: 900px) and (min-height: 481px), (orientation: portrait) {
+    .garage-screen { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
+    .garage-head { gap: 8px; }
+    .garage-head-title .modal-sub { display: none; }
+    .garage-head-title .modal-title { font-size: 16px; }
+    .garage-back { height: 34px; padding: 0 10px; font-size: 11px; }
+    .garage-wallet .level-pill { display: none; }
+    .garage-wallet .pill { height: 32px; font-size: 11.5px; padding: 0 9px; }
+    .garage-body { display: flex; flex-direction: column; gap: 7px; }
+    .garage-stage { flex: 0 0 auto; height: clamp(210px, 36vh, 340px); }
+    .garage-stage-info { padding: 8px 10px; left: 8px; right: 8px; bottom: 8px; border-radius: 12px; }
+    .garage-stage-top { left: 8px; right: 8px; top: 8px; }
+    .garage-name { font-size: 21px; }
+    .garage-view-stats .hstat { grid-template-columns: 40px minmax(0, 1fr) 20px; font-size: 8.5px; }
+    .garage-view-note { margin-top: 4px; font-size: 9px; }
+    .garage-drag-hint { top: 38px; right: 8px; }
+    .garage-panel { flex: 1 1 auto; gap: 7px; }
+    .garage-action-row #btn-garage-primary { padding: 10px 12px; font-size: 12.5px; }
+    .garage-action-row #btn-garage-customize-toggle { padding: 9px 10px; font-size: 10.5px; }
+    .garage-tab { padding: 6px 8px; font-size: 9.5px; }
+    .garage-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .veh-thumb-wrap { height: 60px; }
+    .garage-customize { padding: 9px 10px; gap: 8px; border-radius: 13px; }
+    .garage-customize-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .garage-customize .upgrade-rows { grid-template-columns: 1fr; }
+    .garage-customize .swatch { width: 26px; height: 26px; }
+    .garage-style-btns { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 360px) and (orientation: portrait) {
+    .garage-roster { gap: 5px; }
+    .veh-thumb-wrap { height: 54px; }
+  }
+  @media (max-height: 480px) and (orientation: landscape) {
+    .garage-screen { padding: calc(6px + env(safe-area-inset-top, 0px)) calc(9px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(9px + env(safe-area-inset-left, 0px)); gap: 5px; }
+    .garage-head { gap: 8px; }
+    .garage-head-title .modal-sub { display: none; }
+    .garage-head-title .modal-title { font-size: 15px; }
+    .garage-back { height: 28px; padding: 0 8px; font-size: 10px; }
+    .garage-wallet .pill { height: 28px; font-size: 10px; padding: 0 8px; }
+    .garage-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 7px; }
+    .garage-stage { border-radius: 14px; }
+    .garage-stage-top { left: 8px; right: 8px; top: 7px; }
+    .garage-stage-info { left: 8px; right: 8px; bottom: 7px; padding: 6px 9px; border-radius: 11px; }
+    .garage-name { font-size: 17px; }
+    .garage-name-row .power-chip { padding: 2px 6px; }
+    .garage-name-row .power-num { font-size: 12px; }
+    .garage-view-stats { margin-top: 3px; row-gap: 2px; }
+    .garage-view-stats .hstat { grid-template-columns: 34px minmax(0, 1fr) 18px; font-size: 7.5px; }
+    .garage-view-stats .hstat-bar { height: 4px; }
+    .garage-view-note { margin-top: 3px; font-size: 8.5px; }
+    .garage-drag-hint { display: none; }
+    .garage-panel { gap: 5px; }
+    .garage-action-row #btn-garage-primary { padding: 8px 10px; font-size: 11.5px; }
+    .garage-action-row #btn-garage-customize-toggle { padding: 7px 9px; font-size: 10px; }
+    .garage-tab { padding: 5px 7px; font-size: 9px; }
+    .garage-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .veh-card { padding: 5px; gap: 3px; border-radius: 10px; }
+    .veh-thumb-wrap { height: 44px; border-radius: 7px; }
+    .veh-thumb-fallback { font-size: 20px; }
+    .veh-card-stats { display: none; }
+    .veh-card-name { font-size: 10px; }
+    .veh-card-meta { font-size: 7.5px; }
+    .garage-customize { padding: 8px; gap: 7px; border-radius: 11px; }
+    .garage-customize-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .garage-customize .upgrade-rows { grid-template-columns: 1fr 1fr; gap: 5px; }
+    .garage-customize .swatch { width: 24px; height: 24px; }
+    .garage-style-btns .btn { font-size: 8.5px; padding: 6px 4px; }
+  }
+
+  /* ===== Race HUD responsive tuning for new controls/hint ===== */
+  @media (max-height: 430px) and (orientation: landscape) {
+    .steer-btn { width: 56px; height: 56px; font-size: 21px; }
+    .steer-btn .ico { width: 22px; height: 22px; }
+    .gas-btn { width: 62px; height: 62px; }
+    .gas-btn .ico { width: 20px; height: 20px; }
+    .brake-btn { width: 52px; height: 52px; }
+    .race-hint { top: 38%; padding: 6px 10px; gap: 4px 8px; }
+  }
+  @media (max-height: 360px) and (orientation: landscape) {
+    .race-hint .hint-extra { display: none; }
+    .race-hint .hint-line { font-size: 8.5px; }
+  }
+
 </style>
 </head>
 <body>
@@ -647,95 +1049,140 @@
       <div class="pill glass coin-pill"><svg class="ico"><use href="#i-coin"></use></svg><span id="ui-coins">5,000</span></div>
     </div>
     <div class="top-right">
-      <button id="btn-daily" class="btn btn-dark" type="button"><svg class="ico"><use href="#i-gift"></use></svg><span id="btn-daily-label">DAILY BONUS</span></button>
-      <button id="pwa-install-btn" class="btn btn-gold" type="button"><svg class="ico"><use href="#i-download"></use></svg>INSTALL APP</button>
-      <button id="btn-lang" class="btn btn-dark" type="button" title="Toggle commentary language"><svg class="ico"><use href="#i-mic"></use></svg><span id="btn-lang-label">HINDI</span></button>
-      <button id="btn-settings" class="btn btn-dark" type="button" title="Audio settings"><svg class="ico"><use href="#i-sound"></use></svg><span class="btn-label-wide">AUDIO</span></button>
+      <button id="btn-daily" class="btn btn-dark lobby-icon-btn" type="button" title="Daily bonus"><svg class="ico"><use href="#i-gift"></use></svg><span id="btn-daily-label">DAILY BONUS</span></button>
+      <button id="pwa-install-btn" class="btn btn-gold lobby-icon-btn" type="button"><svg class="ico"><use href="#i-download"></use></svg><span>INSTALL</span></button>
+      <button id="btn-lang" class="btn btn-dark lobby-icon-btn" type="button" title="Toggle commentary language" aria-label="Toggle commentary language"><svg class="ico"><use href="#i-mic"></use></svg><span id="btn-lang-label">HINDI</span></button>
+      <button id="btn-settings" class="btn btn-dark lobby-icon-btn" type="button" title="Audio settings" aria-label="Audio settings"><svg class="ico"><use href="#i-sound"></use></svg><span class="lobby-btn-label">AUDIO</span></button>
     </div>
   </header>
 
+  <div id="lobby-stage" class="lobby-stage">
+    <div class="lobby-logo"><img src="./assets/img/logo-wordmark.svg" alt="RAFTAAR" /></div>
+  </div>
+
   <div class="home-main">
     <section id="showroom-badge" class="hero-panel glass pointer-auto">
-      <div class="eyebrow" id="menu-veh-type">HYPERCAR CLASS</div>
-      <div class="hero-name-row">
-        <div class="hero-name font-display" id="menu-veh-name">FALCON GT</div>
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow" id="menu-veh-type">HYPERCAR CLASS</div>
+          <div class="hero-name font-display" id="menu-veh-name">FALCON GT</div>
+        </div>
         <div class="power-chip" title="Total car power (upgrades + tune)"><span class="power-num" id="menu-car-power">0.0</span><span class="power-lbl">POWER</span></div>
       </div>
-      <div class="hero-track"><svg class="ico"><use href="#i-map"></use></svg><span>Track:</span><strong id="menu-track-name">Mumbai Coastal Road</strong></div>
+      <button id="btn-hero-track" class="hero-track hero-track-btn" type="button" title="Change circuit">
+        <svg class="ico"><use href="#i-map"></use></svg><span>TRACK</span><strong id="menu-track-name">Mumbai Coastal Road</strong>
+        <svg class="ico hero-track-go"><use href="#i-chevron-right"></use></svg>
+      </button>
       <div class="hero-stats" id="menu-veh-stats"></div>
       <div class="hero-hint"><svg class="ico"><use href="#i-target"></use></svg>Drag the car to rotate 360°</div>
     </section>
 
-    <div class="home-spacer" aria-hidden="true"></div>
-
-    <aside class="home-side">
-      <div class="goals-card glass pointer-auto">
-        <div class="card-head">
-          <div class="card-title"><svg class="ico"><use href="#i-target"></use></svg><span>DAILY GOALS</span></div>
-          <span class="card-tag" id="goals-count">0/4 DONE</span>
-        </div>
-        <div id="goals-list" class="goals-list"></div>
-      </div>
+    <aside class="lobby-side">
+      <button id="btn-open-goals" class="lobby-mini-card pointer-auto" type="button">
+        <span class="lobby-mini-ico"><svg class="ico"><use href="#i-target"></use></svg></span>
+        <span class="lobby-mini-copy"><b class="font-display">DAILY GOALS</b><small id="goals-count">0/4 DONE</small></span>
+        <span class="lobby-mini-go"><svg class="ico"><use href="#i-chevron-right"></use></svg></span>
+      </button>
       <button id="rival-card" class="rival-card pointer-auto" type="button" aria-label="Open rival challenge"></button>
     </aside>
   </div>
 
-  <div class="home-bottom pointer-auto">
-    <div class="menu-grid" id="mode-grid"></div>
+  <div class="lobby-dock pointer-auto">
+    <div class="dock-top">
+      <button id="btn-plate-track" class="plate-btn glass" type="button" title="Change circuit">
+        <svg class="ico"><use href="#i-map"></use></svg>
+        <span class="plate-copy"><small>CIRCUIT</small><strong id="plate-track-name">Mumbai Coastal Road</strong></span>
+        <span class="plate-change">CHANGE</span>
+      </button>
+      <div class="menu-grid" id="mode-grid"></div>
+    </div>
     <div class="home-actions">
       <button id="btn-open-garage" class="btn btn-dark btn-action" type="button">
-        <svg class="ico"><use href="#i-car"></use></svg><span>GARAGE<small>16 VEHICLES</small></span>
+        <svg class="ico"><use href="#i-car"></use></svg><span>GARAGE<small id="garage-btn-sub">16 VEHICLES</small></span>
       </button>
       <button id="btn-open-tracks" class="btn btn-dark btn-action" type="button">
         <svg class="ico"><use href="#i-map"></use></svg><span>CIRCUITS<small>6 TRACKS</small></span>
       </button>
       <button id="btn-launch-race" class="btn btn-crimson btn-race-now font-display" type="button">
-        <svg class="ico"><use href="#i-flag"></use></svg><span>RACE NOW</span>
+        <svg class="ico"><use href="#i-flag"></use></svg><span>RACE NOW<small id="race-btn-sub">QUICK RACE • MUMBAI</small></span>
       </button>
     </div>
   </div>
 </div>
 
-<!-- 3. GARAGE MODAL -->
-<div id="garage-modal" class="modal-backdrop hidden">
-  <div class="glass modal-box modal-garage">
-    <div class="modal-head">
-      <div>
-        <h2 class="font-display modal-title"><svg class="ico"><use href="#i-car"></use></svg>PERFORMANCE GARAGE</h2>
-        <div class="modal-sub">12 supercars + 4 superbikes • Paint, neon, rims, spoiler, exhaust &amp; tune</div>
-      </div>
-      <button id="btn-close-garage" class="btn btn-dark btn-icon" type="button" aria-label="Close garage"><svg class="ico"><use href="#i-x"></use></svg></button>
+<!-- 3. GARAGE 2.0 (full-screen showroom + roster + customiser) -->
+<div id="garage-modal" class="garage-screen hidden">
+  <header class="garage-head">
+    <button id="btn-close-garage" class="btn btn-dark garage-back" type="button"><svg class="ico"><use href="#i-chevron-left"></use></svg>GARAGE</button>
+    <div class="garage-head-title">
+      <h2 class="font-display modal-title"><svg class="ico"><use href="#i-car"></use></svg>PERFORMANCE GARAGE</h2>
+      <div class="modal-sub">12 supercars + 4 superbikes • Tap any machine to preview in 3D, then equip or unlock</div>
     </div>
-    <div class="garage-layout">
-      <aside class="glass-inset">
-        <div class="cust-title">
-          <span class="eyebrow">BODY PAINT</span>
-          <div id="paint-swatches" class="swatches"></div>
+    <div class="garage-wallet">
+      <span class="pill glass level-pill"><span class="lvl-badge font-display">LVL <b id="garage-lvl">1</b></span></span>
+      <span class="pill glass coin-pill"><svg class="ico"><use href="#i-coin"></use></svg><span id="garage-coins">5,000</span></span>
+      <button id="btn-close-garage-x" class="btn btn-dark btn-icon" type="button" aria-label="Close garage"><svg class="ico"><use href="#i-x"></use></svg></button>
+    </div>
+  </header>
+  <div class="garage-body">
+    <section class="garage-stage">
+      <canvas id="garage-preview-canvas"></canvas>
+      <div class="garage-stage-top">
+        <span id="garage-class" class="garage-class">HYPERCAR CLASS</span>
+        <span id="garage-lock-badge" class="garage-lock-badge hidden"><svg class="ico"><use href="#i-lock"></use></svg><span id="garage-lock-text">LOCKED</span></span>
+      </div>
+      <div class="garage-drag-hint"><svg class="ico"><use href="#i-target"></use></svg>DRAG TO ROTATE</div>
+      <div class="garage-stage-info">
+        <div class="garage-name-row">
+          <div class="garage-name font-display" id="garage-veh-name">FALCON GT</div>
+          <div class="power-chip" title="Total machine power"><span class="power-num" id="garage-car-power">0.0</span><span class="power-lbl">POWER</span></div>
         </div>
-        <div class="cust-title">
-          <span class="eyebrow">NEON UNDERGLOW</span>
-          <div id="neon-swatches" class="swatches"></div>
+        <div class="garage-view-stats" id="garage-view-stats"></div>
+        <div class="garage-view-note" id="garage-view-note"></div>
+      </div>
+    </section>
+    <section class="garage-panel" id="garage-panel">
+      <div class="garage-action-row">
+        <button id="btn-garage-primary" class="btn btn-gold font-display" type="button">EQUIP</button>
+        <button id="btn-garage-customize-toggle" class="btn btn-dark" type="button"><svg class="ico"><use href="#i-settings"></use></svg><span id="garage-cust-label">CUSTOMIZE</span></button>
+      </div>
+      <div class="garage-tabs" id="garage-tabs"></div>
+      <div class="garage-roster" id="vehicle-list"></div>
+      <div class="garage-customize hidden" id="garage-customize">
+        <div class="garage-customize-head">
+          <div class="card-title"><svg class="ico"><use href="#i-settings"></use></svg><span>CUSTOMIZE <span id="upg-car-name"></span></span></div>
+          <button id="btn-garage-customize-done" class="btn btn-gold btn-sm" type="button">DONE</button>
         </div>
-        <div class="cust-title">
-          <span class="eyebrow">PERFORMANCE TUNE (GLOBAL)</span>
-          <div class="cust-grid">
-            <button id="btn-upg-tune" class="btn btn-gold btn-sm btn-block" type="button">TUNE +1 (500) • LVL 1</button>
+        <div class="garage-customize-grid">
+          <div class="cust-block">
+            <span class="eyebrow">BODY PAINT</span>
+            <div id="paint-swatches" class="swatches"></div>
+          </div>
+          <div class="cust-block">
+            <span class="eyebrow">NEON UNDERGLOW</span>
+            <div id="neon-swatches" class="swatches"></div>
+          </div>
+          <div class="cust-block cust-block-wide">
+            <span class="eyebrow">PERFORMANCE TUNE (GLOBAL)</span>
+            <div class="cust-tune-row">
+              <button id="btn-upg-tune" class="btn btn-gold btn-sm" type="button">TUNE +1 (500) • LVL 1</button>
+            </div>
+          </div>
+          <div class="cust-block cust-block-wide">
+            <span class="eyebrow">PER-MACHINE UPGRADES</span>
+            <div id="upgrade-rows" class="upgrade-rows"></div>
+          </div>
+          <div class="cust-block cust-block-wide">
+            <span class="eyebrow">STYLE PARTS</span>
+            <div class="garage-style-btns">
+              <button id="btn-upg-rims" class="btn btn-dark btn-sm" type="button">RIMS: PRO</button>
+              <button id="btn-upg-spoiler" class="btn btn-dark btn-sm" type="button">SPOILER: GT WING</button>
+              <button id="btn-upg-exhaust" class="btn btn-dark btn-sm" type="button">EXHAUST: V12 ROAR</button>
+            </div>
           </div>
         </div>
-        <div class="cust-title">
-          <span class="eyebrow" id="upg-car-name">CAR UPGRADES</span>
-          <div id="upgrade-rows" class="upgrade-rows"></div>
-        </div>
-        <div class="cust-grid">
-          <button id="btn-upg-rims" class="btn btn-dark btn-sm" type="button">RIMS: PRO</button>
-          <button id="btn-upg-spoiler" class="btn btn-dark btn-sm" type="button">SPOILER: GT WING</button>
-          <button id="btn-upg-exhaust" class="btn btn-dark btn-sm" type="button">EXHAUST: V12 ROAR</button>
-        </div>
-      </aside>
-      <div class="garage-list-wrap">
-        <div class="grid-cards" id="vehicle-list"></div>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -766,6 +1213,23 @@
     <div class="vs-layout" id="rival-vs-body"></div>
     <div class="vs-actions">
       <button id="btn-rival-challenge" class="btn btn-crimson btn-lg font-display" type="button"><svg class="ico"><use href="#i-flag"></use></svg>CHALLENGE RIVAL</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 5b. DAILY GOALS MODAL -->
+<div id="goals-modal" class="modal-backdrop hidden">
+  <div class="glass modal-box modal-goals">
+    <div class="modal-head">
+      <div>
+        <h2 class="font-display modal-title"><svg class="ico"><use href="#i-target"></use></svg>DAILY GOALS</h2>
+        <div class="modal-sub">Complete challenges every day for bonus coins • Fresh goals at midnight</div>
+      </div>
+      <button id="btn-close-goals" class="btn btn-dark btn-icon" type="button" aria-label="Close daily goals"><svg class="ico"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="goals-card glass">
+      <div id="goals-list" class="goals-list"></div>
     </div>
   </div>
 </div>
@@ -825,6 +1289,18 @@
   <!-- Off-road warning -->
   <div id="offroad-warning" class="offroad-warning hidden">⚠️ OFF ROAD! ROAD PAR WAPAS AAYEIN</div>
 
+  <!-- First-race controls hint (shown during countdown) -->
+  <div id="race-hint" class="race-hint hidden">
+    <span class="hint-line">Corners me car ko steer karo — warna car bahar nikal jaayegi!</span>
+    <span><b>STEER</b> <kbd>A</kbd><kbd>D</kbd> / ◀ ▶</span>
+    <span class="hint-dot"></span>
+    <span><b>GAS</b> <kbd>W</kbd> / ▲</span>
+    <span class="hint-dot"></span>
+    <span><b>DRIFT</b> <kbd>S</kbd> + Steer</span>
+    <span class="hint-dot hint-extra"></span>
+    <span class="hint-extra"><b>NITRO</b> <kbd>SPACE</kbd></span>
+  </div>
+
   <!-- Live Commentary Ticker -->
   <div id="commentary-banner">3... 2... 1... JAAAO! Shuruaat ho gayi hai!</div>
 
@@ -848,6 +1324,8 @@
     </div>
   </div>
 </div>
+
+<div id="hit-flash" class="hit-flash" aria-hidden="true"></div>
 
 <!-- 8. FINISH / PODIUM / LEVEL UP MODAL -->
 <div id="result-screen" class="modal-backdrop hidden">
@@ -1054,12 +1532,13 @@ const state = {
   muted: false,
   volume: 0.8,
   lastDaily: '',
-  goals: { date: '', progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] }
+  goals: { date: '', progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] },
+  tutorialSeen: false
 };
 
 // --- SAVE / LOAD (localStorage) ---
 const SAVE_KEY = 'raftaar_save_v2';
-const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'upgrades', 'lang', 'fxMode', 'muted', 'volume', 'lastDaily', 'goals'];
+const SAVE_FIELDS = ['coins', 'xp', 'level', 'careerStage', 'owned', 'selectedVeh', 'selectedTrack', 'selectedMode', 'paint', 'neon', 'rimIdx', 'spoilerIdx', 'exhaustIdx', 'tuneLevel', 'upgrades', 'lang', 'fxMode', 'muted', 'volume', 'lastDaily', 'goals', 'tutorialSeen'];
 
 function loadState() {
   try {
@@ -1110,6 +1589,7 @@ function loadState() {
     if (typeof data.muted === 'boolean') state.muted = data.muted;
     state.volume = num(data.volume, 0, 1, state.volume);
     if (typeof data.lastDaily === 'string') state.lastDaily = data.lastDaily;
+    if (typeof data.tutorialSeen === 'boolean') state.tutorialSeen = data.tutorialSeen;
     state.goals = { date: '', progress: { race: 0, win: 0, nitro: 0, speed: 0 }, claimed: [] };
     if (data.goals && typeof data.goals === 'object') {
       if (typeof data.goals.date === 'string') state.goals.date = data.goals.date;
@@ -1419,8 +1899,25 @@ window.addEventListener('pointermove', e => {
     lastDragX = e.clientX;
   }
 });
-window.addEventListener('pointerup', () => { draggingShowroom = false; });
-window.addEventListener('pointercancel', () => { draggingShowroom = false; });
+window.addEventListener('pointerup', () => { draggingShowroom = false; garage.dragging = false; });
+window.addEventListener('pointercancel', () => { draggingShowroom = false; garage.dragging = false; });
+(function bindGaragePreviewDrag() {
+  const pcv = document.getElementById('garage-preview-canvas');
+  if (!pcv) return;
+  pcv.addEventListener('pointerdown', e => {
+    if (!garage.open) return;
+    e.preventDefault();
+    garage.dragging = true;
+    garage.lastX = e.clientX || 0;
+    try { if (e.pointerId != null && pcv.setPointerCapture) pcv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  window.addEventListener('pointermove', e => {
+    if (!garage.dragging || !garage.open) return;
+    const dx = (e.clientX || 0) - garage.lastX;
+    garage.lastX = e.clientX || 0;
+    garage.angle += dx * 0.012;
+  });
+})();
 // Clear cached 3D sprites when the detailed GLB car finishes loading;
 // the main loop redraws the showroom on the next frame.
 window.onVehicleAssetsReady = function () {
@@ -1458,7 +1955,14 @@ const race = {
   policeTimer: 180,
   policeBoxed: 0,
   timeElapsed: 0,
-  steer: 0,        // -1 left .. +1 right (for 3D car body roll & wheel steer)
+  steer: 0,        // raw steering input -1 left .. +1 right
+  steerSm: 0,      // smoothed steering input (physics + wheel visuals)
+  vx: 0,           // lateral velocity in road-half-widths per second (+ = right)
+  heading: 0,      // yaw relative to road tangent in radians (+ = nose right)
+  wobble: 0,       // collision wobble amplitude (decays)
+  wallCooldown: 0, // prevents multi-hit damage while scraping the barrier
+  collisions: 0,   // rival contacts this race
+  wallHits: 0,     // wall impacts this race
   braking: false,
   drifting: false,
   use3D: false     // true while the WebGL 3D race engine is driving the view
@@ -1470,19 +1974,27 @@ function stopCountdown() {
 }
 
 const keys = {};
+const KEY_BTN_MAP = { w: 'btn-gas', arrowup: 'btn-gas', s: 'btn-brake', arrowdown: 'btn-brake', a: 'btn-left', arrowleft: 'btn-left', d: 'btn-right', arrowright: 'btn-right' };
+function setKeyVisual(k, on) {
+  const id = KEY_BTN_MAP[k];
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('pressed', !!on);
+}
 function clearKeys() {
-  for (const k in keys) keys[k] = false;
+  for (const k in keys) { keys[k] = false; setKeyVisual(k, false); }
   draggingShowroom = false;
 }
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
+  setKeyVisual(k, true);
   if (e.code === 'Space' && race.active) {
     e.preventDefault();
     activateNitro();
   }
 });
-document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; setKeyVisual(k, false); });
 window.addEventListener('blur', clearKeys);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearKeys(); saveState(); }
@@ -1492,8 +2004,13 @@ window.addEventListener('pagehide', saveState);
 function bindTouch(id, key) {
   const el = document.getElementById(id);
   if (!el) return;
-  const down = e => { e.preventDefault(); keys[key] = true; };
-  const up = () => { keys[key] = false; };
+  const down = e => {
+    e.preventDefault();
+    keys[key] = true;
+    el.classList.add('pressed');
+    try { if (e.pointerId != null && el.setPointerCapture) el.setPointerCapture(e.pointerId); } catch (err) {}
+  };
+  const up = () => { keys[key] = false; el.classList.remove('pressed'); };
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
@@ -1524,6 +2041,32 @@ function activateNitro() {
   }
 }
 
+function showRaceHintIfNeeded() {
+  const el = document.getElementById('race-hint');
+  if (el) el.classList.toggle('hidden', !!state.tutorialSeen);
+}
+function hideRaceHint(markSeen) {
+  const el = document.getElementById('race-hint');
+  if (el) el.classList.add('hidden');
+  if (markSeen && !state.tutorialSeen) { state.tutorialSeen = true; saveState(); }
+}
+function triggerImpactFX() {
+  const f = document.getElementById('hit-flash');
+  if (f) {
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+    clearTimeout(triggerImpactFX._t);
+    triggerImpactFX._t = setTimeout(() => f.classList.remove('on'), 340);
+  }
+  const hud = document.getElementById('race-hud');
+  if (hud) {
+    hud.classList.add('shake');
+    clearTimeout(triggerImpactFX._s);
+    triggerImpactFX._s = setTimeout(() => hud.classList.remove('shake'), 190);
+  }
+}
+
 function startRace() {
   audio.init();
   stopCountdown();
@@ -1549,7 +2092,9 @@ function startRace() {
   race.policeBoxed = 0;
   race.timeElapsed = 0;
   race.particles = [];
-  race.steer = 0; race.braking = false; race.drifting = false;
+  race.steer = 0; race.steerSm = 0; race.vx = 0; race.heading = 0; race.wobble = 0;
+  race.wallCooldown = 0; race.collisions = 0; race.wallHits = 0;
+  race.braking = false; race.drifting = false;
   race.use3D = false;
   const trackObjStart = getCurrentTrack();
   race.lapLength = (window.RT_Track && window.RT_Track.getLength) ? window.RT_Track.getLength(trackObjStart.id) : 2400;
@@ -1576,8 +2121,10 @@ function startRace() {
   if (window.RT_AI && window.RT_AI.initRivals) window.RT_AI.initRivals(race.rivals, { mode: state.selectedMode });
 
   document.getElementById('main-menu').classList.add('hidden');
+  if (garage.open) closeGarage(true);
   document.getElementById('result-screen').classList.add('hidden');
   document.getElementById('race-hud').classList.remove('hidden');
+  showRaceHintIfNeeded();
 
   const modeObj = MODES.find(m => m.id === state.selectedMode);
   document.getElementById('hud-mode-label').textContent = modeObj ? modeObj.name : 'RACE';
@@ -1647,6 +2194,7 @@ function finishRace(won = true) {
   audio.updateEngine(0, 50, false, false, false);
   document.getElementById('race-hud').classList.add('hidden');
   document.getElementById('race-hud').classList.remove('shake');
+  hideRaceHint(false);
 
   const pos = won ? computePlayerPosition() : 8;
   const baseCoins = won ? Math.max(400, (9 - pos) * 250) : 150;
@@ -1701,7 +2249,11 @@ function finishRace(won = true) {
 let lastTime = performance.now();
 function update(dt) {
   if (!race.active) {
-    if (!draggingShowroom) showroomAngle += dt * 0.45;
+    if (garage.open) {
+      if (!garage.dragging) garage.angle += dt * 0.35;
+    } else if (!draggingShowroom) {
+      showroomAngle += dt * 0.45;
+    }
     return;
   }
 
@@ -1709,20 +2261,29 @@ function update(dt) {
   const isBike = veh.type === 'BIKE';
   const upg = upgradeStatBonus(veh.id);
   const tuneBoost = (state.tuneLevel - 1) * 6 + upg.speed;
-  const maxSpeed = 245 + veh.speed * 0.95 + tuneBoost + (race.nitroActive ? 58 : 0);
-  const accelRate = (isBike ? 92 : 76) + veh.accel * 0.45 + tuneBoost + upg.accel;
-  const steerSpeed = ((isBike ? 1.55 : 1.75) + veh.handling * 0.008);
+  // Heavy damage (>70%) costs top speed and acceleration + triggers engine smoke
+  const dmgFactor = race.damage > 70 ? Math.max(0.74, 1 - (race.damage - 70) * 0.0065) : 1;
+  const maxSpeed = (245 + veh.speed * 0.95 + tuneBoost) * dmgFactor + (race.nitroActive ? 58 : 0);
+  const accelRate = ((isBike ? 92 : 76) + veh.accel * 0.45 + tuneBoost + upg.accel) * (race.damage > 70 ? 0.88 : 1);
+  const handlingStat = veh.handling + (state.tuneLevel - 1) * 2 + upg.handling;
+  const WALL_X = 1.07;
 
   race.steer = 0; race.braking = false; race.drifting = false;
 
   if (race.countdown <= 0) {
     race.timeElapsed += dt;
+    if (!state.tutorialSeen) hideRaceHint(true);
+    if (race.wobble > 0) race.wobble = Math.max(0, race.wobble - dt * 1.5);
+    if (race.wallCooldown > 0) race.wallCooldown = Math.max(0, race.wallCooldown - dt);
+
     const gas = keys['w'] || keys['arrowup'];
     const brake = keys['s'] || keys['arrowdown'];
     const left = keys['a'] || keys['arrowleft'];
     const right = keys['d'] || keys['arrowright'];
-    race.steer = (right ? 1 : 0) - (left ? 1 : 0);
+    const steerInput = (right ? 1 : 0) - (left ? 1 : 0);
+    race.steer = steerInput;
     race.braking = !!brake;
+    race.steerSm += (steerInput - race.steerSm) * Math.min(1, dt * 11);
 
     if (gas || race.nitroActive) {
       race.speed = Math.min(maxSpeed, race.speed + accelRate * dt);
@@ -1733,30 +2294,38 @@ function update(dt) {
       race.speed = Math.max(0, race.speed - 140 * dt);
     }
 
-    const isDrifting = brake && race.speed > 90 && (left || right);
+    const isDrifting = brake && race.speed > 90 && (left || right || Math.abs(race.steerSm) > 0.4);
     race.drifting = isDrifting;
-    const turnFactor = (race.speed / 220) * steerSpeed * (isDrifting ? 1.32 : 1) * (1 + upg.handling * 0.01);
-    if (left) race.x -= turnFactor * dt;
-    if (right) race.x += turnFactor * dt;
 
-    // --- REAL TRACK PHYSICS (Phase 1) ---
-    // Road curvature at player position from the track's curve profile.
+    // --- REAL ARCADE LATERAL PHYSICS ---
+    // Steering builds lateral velocity; road curvature pulls the car outward
+    // (centrifugal force) so corners must actively be steered into. Grip bleeds lateral speed.
     const trackObj = getCurrentTrack();
     const trackT = race.z / race.lapLength;
     race.curve = trackCurveAt(trackObj.id, trackT);
-    // Centrifugal drift: in a right-hand bend (+curve) the car is pulled to the left (outside of corner),
-    // in a left-hand bend (-curve) pulled to the right. Faster = stronger pull.
-    const driftForce = race.curve * (race.speed / 260) * (race.speed / 260) * 0.55;
-    if (race.airY < 1.2) race.x -= driftForce * dt;
-
-    // Road edge: |x| <= 0.95 is the asphalt. Beyond that is the shoulder (off-road).
-    // Hard wall at the outer limit so you can never drive into the void.
-    if (Math.abs(race.x) > 1.08) {
-      race.x = Math.sign(race.x) * 1.08;
+    const speedFactor = Math.max(0, Math.min(1.25, race.speed / 240));
+    const bikeMul = isBike ? 1.12 : 1;
+    const steerForce = (5.6 + (handlingStat - 70) * 0.006) * bikeMul * (isDrifting ? 1.18 : 1) * speedFactor;
+    const grip = 5.2 * bikeMul * (isDrifting ? 0.5 : 1) * (1 + (handlingStat - 70) * 0.0025) * (race.offroad ? 0.7 : 1);
+    const curveForce = 4.2 * (isDrifting ? 1.05 : 1);
+    if (race.airY < 1.2) {
+      race.vx += (race.steerSm * steerForce - race.vx * grip - race.curve * curveForce * speedFactor * speedFactor) * dt;
+    } else {
+      race.vx *= Math.max(0, 1 - dt * 0.6);
     }
+    race.vx = Math.max(-2.6, Math.min(2.6, race.vx));
+    race.x += race.vx * dt;
+
+    // Car yaw relative to the road (positive = nose pointing right). Self-aligning
+    // torque straightens the car when the wheel is released.
+    const yawGain = isDrifting ? 0.55 : 0.26;
+    const yawMax = isDrifting ? 0.55 : 0.34;
+    const targetHeading = Math.max(-yawMax, Math.min(yawMax, race.steerSm * speedFactor * yawGain + race.vx * 0.045));
+    race.heading += (targetHeading - race.heading) * Math.min(1, dt * (isDrifting ? 7.5 : 9));
+
     // Rumble strip / curb (just inside the edge): slight drag
     if (Math.abs(race.x) > 0.86 && Math.abs(race.x) <= 0.95 && race.speed > 60) {
-      race.speed *= 1 - 0.25 * dt;
+      race.speed *= 1 - 0.28 * dt;
     }
     // Off-road (shoulder/grass beyond the road edge): heavy slowdown + warning
     const wasOffroad = race.offroad;
@@ -1764,10 +2333,36 @@ function update(dt) {
     if (race.offroad) {
       race.offroadT += dt;
       race.speed = Math.max(0, race.speed - 85 * dt);
-      if (!wasOffroad) triggerCommentary('offroad');
+      race.vx *= Math.max(0, 1 - dt * 1.4);
+      if (!wasOffroad) {
+        triggerCommentary('offroad');
+        if (race.use3D && window.RT_Engine) window.RT_Engine.burst('smoke');
+      }
     } else {
       if (wasOffroad && race.offroadT > 1.0) triggerCommentary('backOnRoad');
       race.offroadT = 0;
+    }
+
+    // Hard barrier at the outer limit: bounce inward with sparks, damage, wobble + shake
+    if (Math.abs(race.x) > WALL_X) {
+      const sideSign = Math.sign(race.x);
+      race.x = sideSign * WALL_X;
+      if (race.wallCooldown <= 0) {
+        const impact = Math.min(1, Math.abs(race.vx) / 1.1 + 0.2);
+        race.wallCooldown = 0.5;
+        race.wallHits++;
+        race.speed *= 1 - 0.30 * impact;
+        race.damage = Math.min(100, race.damage + Math.round(5 + 7 * impact));
+        race.wobble = Math.max(race.wobble, 0.22 + 0.24 * impact);
+        race.vx = -sideSign * Math.max(0.35, Math.abs(race.vx) * 0.45);
+        race.heading -= sideSign * 0.12;
+        audio.playCrash();
+        triggerCommentary('crash');
+        triggerImpactFX();
+        if (race.use3D && window.RT_Engine) window.RT_Engine.burst('crash');
+      } else if (race.vx * sideSign > 0) {
+        race.vx = -sideSign * 0.12;
+      }
     }
 
     // Nitro consumption & recharge
@@ -1802,6 +2397,7 @@ function update(dt) {
     race.z += (race.speed * 0.42) * dt;
 
     // Update Rivals & Police AI — racing-line AI (brakes for corners, overtakes, follows the ideal line)
+    for (const r of race.rivals) r._ux = r.x;
     let nearbyPolice = 0;
     const aiInfo = (window.RT_AI && window.RT_AI.update && window.RT_Track) ? window.RT_Track.getInfo(trackObj.id) : null;
     if (aiInfo) {
@@ -1810,6 +2406,8 @@ function update(dt) {
       });
     }
     for (const r of race.rivals) {
+      const rvx = Math.max(-1.5, Math.min(1.5, (r.x - (r._ux != null ? r._ux : r.x)) / Math.max(dt, 0.001)));
+      r.leanVis = (r.leanVis || 0) + (Math.max(-1, Math.min(1, rvx)) - (r.leanVis || 0)) * Math.min(1, dt * 8);
       if (aiInfo) {
         if (r.isPolice && Math.abs(r.z - race.z) < 12) nearbyPolice++;
       } else if (r.isPolice) {
@@ -1830,22 +2428,33 @@ function update(dt) {
         r.x = Math.max(-0.82, Math.min(0.82, r.x));
       }
 
-      // Collision & Near-Miss check
+      // Collision & Near-Miss check (solid overlap box: car ~2 m wide, ~4.5 m long)
       if (r.hitCooldown > 0) r.hitCooldown = Math.max(0, r.hitCooldown - dt);
       const dz = Math.abs(r.z - race.z);
       const dx = Math.abs(r.x - race.x);
-      if (r.hitCooldown <= 0 && race.airY < 1.2 && dz < 6.5 && dx < 0.24) {
-        // Impact (with cooldown so one crash doesn't drain speed/damage every frame)
+      if (r.hitCooldown <= 0 && race.airY < 1.2 && dz < 7.0 && dx < 0.21) {
+        // Solid contact: speed drop, damage, lateral kick, wobble, rival gets shoved + slowed
         r.hitCooldown = 0.9;
-        race.speed *= 0.68;
-        race.damage = Math.min(100, race.damage + 12);
-        const pushDir = race.x >= r.x ? 1 : -1;
-        race.x = Math.max(-0.95, Math.min(0.95, race.x + pushDir * 0.26));
-        r.x = Math.max(-0.82, Math.min(0.82, r.x - pushDir * 0.10));
+        r.nearMissed = true; // a car you just hit should not also award a near-miss bonus
+        const relSpeed = Math.max(0, race.speed - r.speed);
+        const severity = Math.max(0.4, Math.min(1.2, 0.5 + relSpeed / 220));
+        race.collisions++;
+        race.speed *= Math.max(0.62, 0.78 - relSpeed * 0.0006);
+        race.damage = Math.min(100, race.damage + Math.round(9 + 6 * severity));
+        const pushDir = race.x > r.x ? 1 : (race.x < r.x ? -1 : (r.x >= 0 ? -1 : 1));
+        race.x = Math.max(-WALL_X, Math.min(WALL_X, race.x + pushDir * 0.20));
+        race.vx = pushDir * Math.max(0.85, Math.abs(race.vx) + 0.55 * severity);
+        r.x = Math.max(-0.82, Math.min(0.82, r.x - pushDir * 0.16));
+        r.speed = Math.max(90, r.speed * 0.9);
+        r.overtakeT = 0;
+        r.z += (race.z >= r.z ? 1 : -1) * 1.4;
+        race.wobble = Math.max(race.wobble, 0.28 + 0.12 * severity);
+        race.heading -= pushDir * 0.10;
         audio.playCrash();
         triggerCommentary('crash');
+        triggerImpactFX();
         if (race.use3D && window.RT_Engine) window.RT_Engine.burst('crash');
-      } else if (!r.nearMissed && dz < 8 && dx >= 0.24 && dx < 0.42 && race.speed > 130) {
+      } else if (!r.nearMissed && dz < 8.5 && dx >= 0.21 && dx < 0.40 && race.speed > 130) {
         r.nearMissed = true;
         race.bonusCoins += 50;
         triggerCommentary('nearmiss');
@@ -1956,9 +2565,31 @@ function drawShowroom() {
   ctx.fill();
   ctx.restore();
 
-  const cx = W * 0.5;
-  const cy = H * 0.57;
-  const rx = Math.min(230, W * 0.30);
+  // Frame the turntable inside the lobby's 3D stage (top bar + dock take space on phones)
+  const menuOpen = (() => { const m = document.getElementById('main-menu'); return !!(m && !m.classList.contains('hidden')); })();
+  let cx = W * 0.5, cy = H * 0.57, rx = Math.min(230, W * 0.30);
+  let carScale = Math.max(0.98, Math.min(1.55, H / 470 + 0.30));
+  if (menuOpen) {
+    const portraitish = (window.innerHeight || H) > (window.innerWidth || W) * 1.05;
+    const stageEl = document.getElementById('lobby-stage');
+    let rect = null;
+    try { rect = stageEl && stageEl.getBoundingClientRect ? stageEl.getBoundingClientRect() : null; } catch (e) { rect = null; }
+    const hasRect = !!(rect && rect.height > 40 && rect.width > 40);
+    if (portraitish) {
+      const sTop = hasRect ? rect.top : H * 0.08;
+      const sH = hasRect ? rect.height : H * 0.30;
+      cx = W * 0.5;
+      cy = sTop + sH * 0.60;
+      rx = Math.min(W * 0.34, 168);
+      carScale = Math.max(0.72, Math.min(1.12, Math.min(W / 420, sH / 190)));
+      if (H < 700) carScale = Math.min(carScale, 0.92);
+    } else if (hasRect) {
+      cx = rect.left + rect.width * 0.5;
+      cy = rect.top + rect.height * 0.56;
+      rx = Math.min(230, rect.width * 0.20, Math.max(110, rect.height * 0.42));
+      carScale = Math.max(0.85, Math.min(1.42, Math.min(rect.height / 330, W / 900)));
+    }
+  }
   const ry = rx * 0.32;
 
   // Neon Underglow on Turntable
@@ -1991,8 +2622,7 @@ function drawShowroom() {
     ctx.stroke();
   }
 
-  // Draw 3D Projected Supercar or Superbike on Turntable (scales down on short landscape screens)
-  const carScale = Math.max(0.98, Math.min(1.55, H / 470 + 0.30));
+  // Draw 3D Projected Supercar or Superbike on Turntable
   draw3DVehicle(cx, cy - 6, carScale, showroomAngle, state.paint, state.neon, veh.type === 'BIKE', 0, false,
     { vehId: veh.id, showroom: true, rimIdx: state.rimIdx, spoilerIdx: state.spoilerIdx, exhaustIdx: state.exhaustIdx });
 
@@ -2277,8 +2907,9 @@ function drawRace() {
     const roadWAtDepth = roadTopW + (roadBotW - roadTopW) * depth;
     const curveAtDepth = trackCurveAt(track.id, (race.z + (1 - depth) * 380) / race.lapLength) * 160 * (1 - depth) * (1 - depth);
     const rx = W * 0.5 + curveAtDepth + steerOffset * depth + r.x * (roadWAtDepth * 0.42);
-    draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, 0, r.isPolice,
-      { seed: r.id, rimIdx: 1 });
+    const rLean = (r.leanVis || 0) * (r.isBike ? 0.30 : 0.045);
+    draw3DVehicle(rx, ry, depth * 1.15, 0, r.color, r.isPolice ? '#3b82f6' : r.color, r.isBike, rLean, r.isPolice,
+      { seed: r.id, rimIdx: 1, vehId: r.isBike ? 'viper_r1' : undefined });
 
     // Floating position tag above each opponent (1st / 2nd / 3rd ...)
     if (!r.isPolice && state.selectedMode !== 'timetrial' && relZ < 175 && depth > 0.2) {
@@ -2313,12 +2944,53 @@ function drawRace() {
     ctx.fill();
   }
 
-  // Player Vehicle at Bottom Center
-  const steerLean = ((keys['a'] || keys['arrowleft']) ? -1 : 0) + ((keys['d'] || keys['arrowright']) ? 1 : 0);
-  const leanAngle = veh.type === 'BIKE' ? steerLean * 0.28 : steerLean * 0.05;
+  // Player Vehicle at Bottom Center — steering + lateral physics clearly visible
+  const steerVis = typeof race.steerSm === 'number' ? race.steerSm : 0;
+  const lateralVis = Math.max(-1, Math.min(1, (race.vx || 0) / 1.4));
+  const wob = race.wobble || 0;
+  const wobT = Math.sin(performance.now() * 0.045);
+  const leanAngle = (veh.type === 'BIKE'
+    ? steerVis * 0.30 + lateralVis * 0.12
+    : steerVis * 0.065 + lateralVis * 0.03) + wob * wobT * 0.22;
+  const playerX = W * 0.5 + (steerVis * 0.035 + (race.heading || 0) * 0.08 + lateralVis * 0.05) * W * 0.35;
   const playerY = H * 0.84 - race.airY * 6;
-  draw3DVehicle(W * 0.5, playerY, 1.55, 0, state.paint, state.neon, veh.type === 'BIKE', leanAngle, false,
+
+  // Tyre smoke / off-road dust + skid marks (2D fallback)
+  if ((race.drifting || race.offroad) && race.speed > 60 && race.airY < 1) {
+    for (let i = 0; i < 5; i++) {
+      const t = performance.now() * 0.001;
+      const sx = playerX + (((i * 53) % 70) - 35) * 0.8 + Math.sin(t * 3 + i) * 8;
+      const sy = playerY + 26 + ((i * 29) % 20);
+      ctx.fillStyle = race.offroad ? 'rgba(140, 110, 70, 0.22)' : 'rgba(220, 226, 240, 0.16)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 12 + ((i * 7 + Math.floor(t * 20)) % 12), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(8, 10, 16, 0.4)';
+    ctx.lineWidth = 5;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(playerX + s * 34, playerY + 18);
+      ctx.lineTo(playerX + s * 34 - steerVis * 26, playerY + 70);
+      ctx.stroke();
+    }
+  }
+  draw3DVehicle(playerX, playerY, 1.55, 0, state.paint, state.neon, veh.type === 'BIKE', leanAngle, false,
     { vehId: veh.id, rimIdx: state.rimIdx, spoilerIdx: state.spoilerIdx, exhaustIdx: state.exhaustIdx, nitro: race.nitroActive });
+
+  // Heavy damage (>70%): engine smoke warning
+  if (race.damage > 70 && race.speed > 20) {
+    const t = performance.now() * 0.001;
+    for (let i = 0; i < 4; i++) {
+      const life = (t * 1.4 + i * 0.25) % 1;
+      const sx = playerX + 38 + Math.sin(t * 5 + i * 2.1) * 10 - life * 26;
+      const sy = playerY - 22 - life * 64;
+      ctx.fillStyle = `rgba(40, 44, 52, ${0.42 * (1 - life)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7 + life * 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   // Weather Particles (Rain / Snow / Dust)
   if (track.weather !== 'CLEAR') {
@@ -2418,7 +3090,8 @@ function mainLoop(now) {
     if (window.RT_Engine && window.RT_Engine.isRunning && window.RT_Engine.isRunning()) {
       try { window.RT_Engine.stop(); } catch (e) {}
     }
-    drawShowroom();
+    if (garage.open) drawGaragePreview();
+    else drawShowroom();
   }
   requestAnimationFrame(mainLoop);
 }
@@ -2540,12 +3213,9 @@ function renderRivalCard() {
   const el = document.getElementById('rival-card');
   if (!el) return;
   const r = getCurrentRival();
-  el.innerHTML = `<div class="rival-head"><span class="eyebrow"><svg class="ico"><use href="#i-trophy"></use></svg>RIVAL OF THE RACE</span><span class="vs-badge font-display">VS</span></div>
-    <div class="rival-body">
-      <span class="rival-avatar" style="background:linear-gradient(135deg, ${r.color}, #8b5cf6)">${r.short}</span>
-      <span class="rival-info"><b>${r.name}</b><span>${r.veh.name} • ${r.veh.type}</span></span>
-      <span class="rival-cta"><svg class="ico"><use href="#i-chevron-right"></use></svg></span>
-    </div>`;
+  el.innerHTML = `<span class="rival-avatar" style="background:linear-gradient(135deg, ${r.color}, #8b5cf6)">${r.short}</span>
+    <span class="rival-info"><small>RIVAL OF THE RACE</small><b>${r.name}</b><span>${r.veh.name} • ${r.veh.type}</span></span>
+    <span class="rival-vs font-display">VS</span>`;
 }
 
 function statRowsHtml(stats) {
@@ -2579,6 +3249,23 @@ function renderRivalModal() {
   if (sub) sub.textContent = `"${r.taunt}"`;
 }
 
+function updateLobbySummaries() {
+  const tr = getCurrentTrack();
+  const plateTrack = document.getElementById('plate-track-name');
+  if (plateTrack) plateTrack.textContent = tr.name;
+  const heroTrack = document.getElementById('menu-track-name');
+  if (heroTrack) heroTrack.textContent = tr.name;
+  const mode = MODES.find(m => m.id === state.selectedMode) || MODES[1];
+  const raceSub = document.getElementById('race-btn-sub');
+  if (raceSub) raceSub.textContent = `${mode.name.replace(' MODE', '')} • ${tr.name.split(' ')[0].toUpperCase()}`;
+  const gSub = document.getElementById('garage-btn-sub');
+  if (gSub) gSub.textContent = `${state.owned.length}/${VEHICLES.length} OWNED • ${VEHICLES.length} TOTAL`;
+  const gLvl = document.getElementById('garage-lvl');
+  if (gLvl) gLvl.textContent = state.level;
+  const gCoins = document.getElementById('garage-coins');
+  if (gCoins) gCoins.textContent = state.coins.toLocaleString();
+}
+
 function syncTopUI() {
   document.getElementById('ui-level').textContent = state.level;
   document.getElementById('ui-xp').textContent = state.xp;
@@ -2590,11 +3277,12 @@ function syncTopUI() {
   document.getElementById('menu-veh-name').textContent = veh.name;
   const powerEl = document.getElementById('menu-car-power');
   if (powerEl) powerEl.textContent = carPowerScore(veh.id).toFixed(1);
-  document.getElementById('menu-track-name').textContent = getCurrentTrack().name;
+  updateLobbySummaries();
   renderHeroStats();
   renderModes();
   renderGoals();
   renderRivalCard();
+  if (typeof garage !== 'undefined' && garage.open) renderGaragePreviewUI();
 }
 
 function renderModes() {
@@ -2615,6 +3303,7 @@ function renderModes() {
       state.selectedMode = m.id;
       renderModes();
       renderRivalCard();
+      updateLobbySummaries();
       saveState();
     };
     grid.appendChild(btn);
@@ -2634,8 +3323,8 @@ function renderUpgrades() {
     return;
   }
   const up = getUpgrades(veh.id);
-  UPGRADE_PARTS.forEach(p => {
-    const lvl = up[p.id];
+  UPGRADE_PARTS.forEach(part => {
+    const lvl = up[part.id];
     const maxed = lvl >= UPGRADE_MAX;
     const cost = upgradeCost(lvl);
     const affordable = state.coins >= cost;
@@ -2643,108 +3332,503 @@ function renderUpgrades() {
     const row = document.createElement('div');
     row.className = 'upg-row';
     row.innerHTML = `
-      <span class="upg-ico">${p.name[0]}</span>
+      <span class="upg-ico">${part.name[0]}</span>
       <div class="upg-info">
-        <span class="upg-name">${p.name} <span class="upg-stat-note">+${lvl * 2} ${p.stat.toUpperCase()}</span></span>
+        <span class="upg-name">${part.name} <span class="upg-stat-note">+${lvl * 2} ${part.stat.toUpperCase()}</span></span>
         <span class="upg-pips">${pips}</span>
       </div>
-      <span class="upg-buy">
-        <button type="button" class="btn ${maxed ? 'btn-dark' : (affordable ? 'btn-gold' : 'btn-dark')} btn-sm" ${maxed || !affordable ? 'disabled' : ''}>
-          ${maxed ? 'MAX' : cost.toLocaleString()}
-        </button>
-      </span>`;
-    row.querySelector('button').onclick = () => {
+      <span class="upg-buy"></span>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + (maxed ? 'btn-dark' : (affordable ? 'btn-gold' : 'btn-dark')) + ' btn-sm';
+    btn.disabled = maxed || !affordable;
+    btn.textContent = maxed ? 'MAX' : cost.toLocaleString();
+    btn.onclick = () => {
       if (maxed || state.coins < cost) return;
       state.coins -= cost;
-      setUpgrade(veh.id, p.id, lvl + 1);
+      setUpgrade(veh.id, part.id, lvl + 1);
       audio.playCheer();
       syncTopUI();
       saveState();
       renderUpgrades();
       renderHeroStats();
+      if (typeof garage !== 'undefined' && garage.open) { renderGaragePreviewUI(); renderGarageRoster(); drawGaragePreview(); }
     };
+    const holder = row.lastElementChild && row.lastElementChild.classList && row.lastElementChild.classList.contains('upg-buy') ? row.lastElementChild : row;
+    holder.appendChild(btn);
     wrap.appendChild(row);
   });
 }
 
-function renderGarage() {
-  // Swatches
-  const pWrap = document.getElementById('paint-swatches');
-  pWrap.innerHTML = '';
-  PAINTS.forEach(c => {
+// ============================================================================
+// GARAGE 2.0 — full-screen showroom, roster of all 16 machines, live 3D preview
+// ============================================================================
+const garage = { open: false, viewId: null, filter: 'all', customize: false, angle: 0.6, dragging: false, lastX: 0, lastAngle: 0.6 };
+
+function garageViewVehicle() {
+  return VEHICLES.find(v => v.id === garage.viewId) || getCurrentVehicle();
+}
+
+function garagePreviewColor(v) {
+  return v.id === state.selectedVeh ? state.paint : v.color;
+}
+
+function garageStatsHtml(v) {
+  const up = upgradeStatBonus(v.id);
+  const stats = [
+    ['TOP SPD', Math.min(100, v.speed + up.speed)],
+    ['ACCEL', Math.min(100, v.accel + up.accel)],
+    ['HANDLING', Math.min(100, v.handling + up.handling)],
+    ['NITRO', Math.min(100, v.nitro + up.nitro)]
+  ];
+  return stats.map(([label, val]) => `<div class="hstat"><span>${label}</span><div class="hstat-bar"><i style="width:${val}%"></i></div><b>${val}</b></div>`).join('');
+}
+
+function garageFilteredList() {
+  if (garage.filter === 'cars') return VEHICLES.filter(v => v.type === 'CAR');
+  if (garage.filter === 'bikes') return VEHICLES.filter(v => v.type === 'BIKE');
+  if (garage.filter === 'owned') return VEHICLES.filter(v => state.owned.includes(v.id));
+  return VEHICLES;
+}
+
+function renderGarageTabs() {
+  const wrap = document.getElementById('garage-tabs');
+  if (!wrap) return;
+  const counts = { all: VEHICLES.length, cars: VEHICLES.filter(v => v.type === 'CAR').length, bikes: VEHICLES.filter(v => v.type === 'BIKE').length, owned: state.owned.length };
+  const defs = [['all', 'ALL'], ['cars', 'CARS'], ['bikes', 'BIKES'], ['owned', 'OWNED']];
+  wrap.innerHTML = '';
+  defs.forEach(([id, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'swatch' + (state.paint === c ? ' selected' : '');
-    b.style.background = c;
-    b.setAttribute('aria-label', 'Paint ' + c);
-    b.onclick = () => { audio.uiClick(); state.paint = c; saveState(); renderGarage(); };
-    pWrap.appendChild(b);
-  });
-
-  const nWrap = document.getElementById('neon-swatches');
-  nWrap.innerHTML = '';
-  NEONS.forEach(c => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'swatch' + (state.neon === c ? ' selected' : '');
-    b.style.background = c;
-    b.setAttribute('aria-label', 'Neon ' + c);
-    b.onclick = () => { audio.uiClick(); state.neon = c; saveState(); renderGarage(); };
-    nWrap.appendChild(b);
-  });
-
-  const list = document.getElementById('vehicle-list');
-  list.innerHTML = '';
-  VEHICLES.forEach(v => {
-    const owned = state.owned.includes(v.id);
-    const selected = state.selectedVeh === v.id;
-    const locked = !owned && state.level < v.unlockLvl;
-    const card = document.createElement('div');
-    card.className = 'item-card' + (selected ? ' selected' : '');
-    const action = owned
-      ? (selected ? 'EQUIPPED' : 'SELECT')
-      : (locked ? `LOCKED • LVL ${v.unlockLvl}` : `UNLOCK • ${v.price.toLocaleString()}`);
-    const upgB = owned ? upgradeStatBonus(v.id) : { speed: 0, accel: 0, handling: 0, nitro: 0 };
-    const effSpd = Math.min(100, v.speed + upgB.speed);
-    const effAcc = Math.min(100, v.accel + upgB.accel);
-    const effHnd = Math.min(100, v.handling + upgB.handling);
-    const effNos = Math.min(100, v.nitro + upgB.nitro);
-    card.innerHTML = `
-      <div class="veh-top">
-        <span class="veh-thumb" style="--c:${v.color}"><svg class="ico"><use href="#${v.type === 'BIKE' ? 'i-bike' : 'i-car'}"></use></svg></span>
-        <div class="veh-id"><b class="font-display">${v.name}</b><span>${v.type} • LVL ${v.unlockLvl}</span></div>
-        ${owned ? `<span class="veh-tag">OWNED${upgradeSum(v.id) ? ' • UPG ' + upgradeSum(v.id) : ''}</span>` : ''}
-      </div>
-      <div class="veh-stats">
-        <div class="vstat"><span>SPD</span><div class="stat-bar"><i style="width:${effSpd}%"></i></div></div>
-        <div class="vstat"><span>ACC</span><div class="stat-bar"><i style="width:${effAcc}%"></i></div></div>
-        <div class="vstat"><span>HND</span><div class="stat-bar"><i style="width:${effHnd}%"></i></div></div>
-        <div class="vstat"><span>NOS</span><div class="stat-bar"><i style="width:${effNos}%"></i></div></div>
-      </div>
-      <button type="button" class="btn btn-sm btn-block ${owned ? (selected ? 'btn-gold' : 'btn-dark') : (locked ? 'btn-dark' : 'btn-crimson')}">${action}</button>
-    `;
-    card.onclick = () => {
-      audio.uiClick(true);
-      if (owned) {
-        state.selectedVeh = v.id;
-        state.paint = v.color;
-      } else if (state.level < v.unlockLvl) {
-        return;
-      } else if (state.coins >= v.price) {
-        state.coins -= v.price;
-        state.owned.push(v.id);
-        state.selectedVeh = v.id;
-        state.paint = v.color;
-        audio.playCheer();
-      }
-      saveState();
-      syncTopUI();
-      renderGarage();
-      renderUpgrades();
-      renderHeroStats();
+    b.className = 'garage-tab' + (garage.filter === id ? ' active' : '');
+    b.innerHTML = `${label} <b>${counts[id]}</b>`;
+    b.onclick = () => {
+      if (garage.filter === id) return;
+      audio.uiClick();
+      garage.filter = id;
+      renderGarageTabs();
+      renderGarageRoster();
     };
+    wrap.appendChild(b);
+  });
+}
+
+// Draws a small rear-view thumbnail on a card canvas. Uses VehicleRenderer's cached
+// sprites when WebGL is available and a lightweight 2D silhouette otherwise.
+function paintGarageThumb(canvas, v) {
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(150 * dpr), th = Math.round(66 * dpr);
+  canvas.width = tw; canvas.height = th;
+  const tc = canvas.getContext ? canvas.getContext('2d') : null;
+  if (!tc) return;
+  tc.clearRect(0, 0, tw, th);
+  const g = tc.createRadialGradient(tw * 0.5, th * 0.58, 4, tw * 0.5, th * 0.58, tw * 0.62);
+  g.addColorStop(0, '#2a3654'); g.addColorStop(0.6, '#131a2b'); g.addColorStop(1, '#0a0e18');
+  tc.fillStyle = g; tc.fillRect(0, 0, tw, th);
+  const isBike = v.type === 'BIKE';
+  let drawn = false;
+  if (window.VehicleRenderer && window.VehicleRenderer.draw) {
+    try {
+      drawn = window.VehicleRenderer.draw(tc, {
+        cx: tw * 0.5, cy: th * 0.70, scale: Math.min(tw / (isBike ? 196 : 252), th / 86), angle: 0,
+        bodyColor: v.color, neonColor: NEONS[0], isBike, vehId: v.id, showroom: false,
+        rimIdx: 0, spoilerIdx: 0, exhaustIdx: 0
+      });
+    } catch (e) { drawn = false; }
+  }
+  if (drawn) return;
+  // 2D fallback silhouette
+  tc.save();
+  tc.translate(tw * 0.5, th * 0.60);
+  tc.shadowColor = v.color; tc.shadowBlur = tw * 0.03;
+  tc.fillStyle = v.color;
+  const bw = tw * (isBike ? 0.50 : 0.64), bh = th * (isBike ? 0.36 : 0.46);
+  if (isBike) {
+    tc.beginPath(); tc.arc(-bw * 0.36, bh * 0.34, bh * 0.34, 0, Math.PI * 2); tc.fill();
+    tc.beginPath(); tc.arc(bw * 0.36, bh * 0.34, bh * 0.34, 0, Math.PI * 2); tc.fill();
+    tc.fillStyle = '#0b1120';
+    tc.beginPath(); tc.arc(-bw * 0.36, bh * 0.34, bh * 0.15, 0, Math.PI * 2); tc.fill();
+    tc.beginPath(); tc.arc(bw * 0.36, bh * 0.34, bh * 0.15, 0, Math.PI * 2); tc.fill();
+    tc.fillStyle = v.color;
+    tc.beginPath(); tc.moveTo(-bw * 0.36, -bh * 0.05); tc.lineTo(-bw * 0.06, -bh * 0.82); tc.lineTo(bw * 0.26, -bh * 0.66); tc.lineTo(bw * 0.42, bh * 0.05); tc.closePath(); tc.fill();
+    tc.shadowBlur = 0; tc.fillStyle = 'rgba(6,10,18,0.9)';
+    tc.beginPath(); tc.arc(0, -bh * 0.72, bh * 0.22, 0, Math.PI * 2); tc.fill();
+  } else {
+    tc.beginPath();
+    tc.moveTo(-bw * 0.5, bh * 0.14);
+    tc.quadraticCurveTo(-bw * 0.46, -bh * 0.42, -bw * 0.26, -bh * 0.5);
+    tc.lineTo(-bw * 0.14, -bh * 0.88); tc.lineTo(bw * 0.16, -bh * 0.88); tc.lineTo(bw * 0.3, -bh * 0.46);
+    tc.quadraticCurveTo(bw * 0.48, -bh * 0.36, bw * 0.5, bh * 0.14);
+    tc.closePath(); tc.fill();
+    tc.shadowBlur = 0;
+    tc.fillStyle = 'rgba(5,10,22,0.88)';
+    tc.beginPath(); tc.moveTo(-bw * 0.15, -bh * 0.82); tc.lineTo(bw * 0.12, -bh * 0.82); tc.lineTo(bw * 0.24, -bh * 0.46); tc.lineTo(-bw * 0.27, -bh * 0.46); tc.closePath(); tc.fill();
+    tc.fillStyle = '#05070c';
+    tc.fillRect(-bw * 0.46, bh * 0.12, bw * 0.15, bh * 0.32); tc.fillRect(bw * 0.31, bh * 0.12, bw * 0.15, bh * 0.32);
+    tc.fillStyle = '#ff3b4e';
+    tc.fillRect(-bw * 0.42, -bh * 0.06, bw * 0.2, bh * 0.1); tc.fillRect(bw * 0.22, -bh * 0.06, bw * 0.2, bh * 0.1);
+    tc.fillStyle = NEONS[0];
+    tc.fillRect(-bw * 0.3, bh * 0.3, bw * 0.6, bh * 0.07);
+  }
+  tc.restore();
+}
+
+function renderGarageRoster() {
+  const list = document.getElementById('vehicle-list');
+  if (!list) return;
+  const items = garageFilteredList();
+  list.innerHTML = '';
+  if (!items.length) {
+    list.innerHTML = `<div class="upg-stat-note">NO MACHINES IN THIS TAB YET — WIN RACES AND UNLOCK THEM!</div>`;
+    return;
+  }
+  items.forEach(v => {
+    const owned = state.owned.includes(v.id);
+    const equipped = owned && state.selectedVeh === v.id;
+    const viewing = garage.viewId === v.id;
+    const lvlOk = state.level >= v.unlockLvl;
+    const up = upgradeStatBonus(v.id);
+    const badge = equipped ? '<span class="veh-badge equipped">EQUIPPED</span>'
+      : owned ? '<span class="veh-badge owned">OWNED</span>'
+      : lvlOk ? '<span class="veh-badge available">READY TO UNLOCK</span>'
+      : `<span class="veh-badge locked">LVL ${v.unlockLvl}</span>`;
+    const meta = owned
+      ? `${v.type} • ${upgradeSum(v.id) ? 'UPG ' + upgradeSum(v.id) + ' • ' : ''}OWNED`
+      : lvlOk ? `${v.type} • ${v.price.toLocaleString()} COINS` : `${v.type} • LVL ${v.unlockLvl} • ${v.price.toLocaleString()} COINS`;
+    const card = document.createElement('div');
+    card.className = 'veh-card' + (viewing ? ' viewing' : '') + (equipped ? ' equipped' : '') + (!owned ? ' locked' : '');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `Preview ${v.name}`);
+    card.innerHTML = `
+      <div class="veh-thumb-wrap" style="--c:${v.color}">
+        <span class="veh-thumb-fallback"><svg class="ico"><use href="#${v.type === 'BIKE' ? 'i-bike' : 'i-car'}"></use></svg></span>
+        ${badge}
+      </div>
+      <div class="veh-card-name font-display">${v.name}</div>
+      <div class="veh-card-meta">${meta}</div>
+      <div class="veh-card-stats">
+        <div class="vstat"><span>SPD</span><div class="stat-bar"><i style="width:${Math.min(100, v.speed + up.speed)}%"></i></div></div>
+        <div class="vstat"><span>ACC</span><div class="stat-bar"><i style="width:${Math.min(100, v.accel + up.accel)}%"></i></div></div>
+        <div class="vstat"><span>HND</span><div class="stat-bar"><i style="width:${Math.min(100, v.handling + up.handling)}%"></i></div></div>
+        <div class="vstat"><span>NOS</span><div class="stat-bar"><i style="width:${Math.min(100, v.nitro + up.nitro)}%"></i></div></div>
+      </div>`;
+    card.onclick = () => {
+      audio.uiClick();
+      garage.viewId = v.id;
+      garage.angle = 0.6;
+      renderGarageRoster();
+      renderGaragePreviewUI();
+      drawGaragePreview();
+    };
+    const holder = card.querySelector ? card.querySelector('.veh-thumb-wrap') : null;
+    const thumb = document.createElement('canvas');
+    thumb.className = 'veh-thumb-canvas';
+    paintGarageThumb(thumb, v);
+    const target = holder || card;
+    target.appendChild(thumb);
+    if (holder && holder.classList) holder.classList.add('has-thumb');
     list.appendChild(card);
   });
+}
+
+function renderGaragePreviewUI() {
+  const v = garageViewVehicle();
+  const owned = state.owned.includes(v.id);
+  const equipped = owned && state.selectedVeh === v.id;
+  const lvlOk = state.level >= v.unlockLvl;
+  const affordable = state.coins >= v.price;
+
+  const clsEl = document.getElementById('garage-class');
+  if (clsEl) clsEl.textContent = `${v.type === 'BIKE' ? 'SUPERBIKE' : 'HYPERCAR'} CLASS • LVL ${v.unlockLvl}+`;
+  const nameEl = document.getElementById('garage-veh-name');
+  if (nameEl) nameEl.textContent = v.name.toUpperCase();
+  const pwrEl = document.getElementById('garage-car-power');
+  if (pwrEl) pwrEl.textContent = carPowerScore(v.id).toFixed(1);
+  const statsEl = document.getElementById('garage-view-stats');
+  if (statsEl) statsEl.innerHTML = garageStatsHtml(v);
+
+  const badge = document.getElementById('garage-lock-badge');
+  const badgeTxt = document.getElementById('garage-lock-text');
+  if (badge && badgeTxt) {
+    if (!owned) {
+      badge.classList.remove('hidden');
+      badge.classList.toggle('available', lvlOk);
+      badgeTxt.textContent = lvlOk ? `AVAILABLE • ${v.price.toLocaleString()} COINS` : `LOCKED • LVL ${v.unlockLvl}`;
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  const note = document.getElementById('garage-view-note');
+  if (note) {
+    let txt = '', cls = 'garage-view-note';
+    if (equipped) { txt = 'EQUIPPED • READY TO RACE'; cls += ' ok'; }
+    else if (owned) { txt = 'OWNED • PRESS EQUIP TO RACE IT'; }
+    else if (!lvlOk) { txt = `REACH LEVEL ${v.unlockLvl} TO UNLOCK • PRICE ${v.price.toLocaleString()} COINS`; cls += ' warn'; }
+    else if (affordable) { txt = `UNLOCK READY • PRICE ${v.price.toLocaleString()} COINS`; cls += ' ok'; }
+    else { txt = `NEED ${(v.price - state.coins).toLocaleString()} MORE COINS TO UNLOCK`; cls += ' warn'; }
+    note.className = cls;
+    note.textContent = txt;
+  }
+
+  const btn = document.getElementById('btn-garage-primary');
+  if (btn) {
+    if (equipped) { btn.textContent = 'EQUIPPED ✓'; btn.disabled = true; btn.className = 'btn btn-dark font-display'; }
+    else if (owned) { btn.textContent = 'EQUIP'; btn.disabled = false; btn.className = 'btn btn-gold font-display'; }
+    else if (!lvlOk) { btn.textContent = `LOCKED • LVL ${v.unlockLvl}`; btn.disabled = true; btn.className = 'btn btn-dark font-display'; }
+    else if (affordable) { btn.textContent = `BUY • ${v.price.toLocaleString()} COINS`; btn.disabled = false; btn.className = 'btn btn-gold font-display'; }
+    else { btn.textContent = `NEED ${(v.price - state.coins).toLocaleString()} MORE COINS`; btn.disabled = true; btn.className = 'btn btn-dark font-display'; }
+  }
+
+  const custBtn = document.getElementById('btn-garage-customize-toggle');
+  if (custBtn) custBtn.disabled = !equipped;
+  if (!equipped && garage.customize) setGarageCustomize(false);
+
+  const gLvl = document.getElementById('garage-lvl');
+  if (gLvl) gLvl.textContent = state.level;
+  const gCoins = document.getElementById('garage-coins');
+  if (gCoins) gCoins.textContent = state.coins.toLocaleString();
+}
+
+function renderGarageSwatches() {
+  const pWrap = document.getElementById('paint-swatches');
+  if (pWrap) {
+    pWrap.innerHTML = '';
+    PAINTS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (state.paint === c ? ' selected' : '');
+      b.style.background = c;
+      b.setAttribute('aria-label', 'Paint ' + c);
+      b.onclick = () => {
+        audio.uiClick();
+        state.paint = c;
+        saveState();
+        renderGarageSwatches();
+        drawGaragePreview();
+      };
+      pWrap.appendChild(b);
+    });
+  }
+  const nWrap = document.getElementById('neon-swatches');
+  if (nWrap) {
+    nWrap.innerHTML = '';
+    NEONS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (state.neon === c ? ' selected' : '');
+      b.style.background = c;
+      b.setAttribute('aria-label', 'Neon ' + c);
+      b.onclick = () => {
+        audio.uiClick();
+        state.neon = c;
+        saveState();
+        renderGarageSwatches();
+        drawGaragePreview();
+      };
+      nWrap.appendChild(b);
+    });
+  }
+}
+
+function setGarageCustomize(open) {
+  garage.customize = !!open;
+  const panel = document.getElementById('garage-panel');
+  if (panel) panel.classList.toggle('customize-open', garage.customize);
+  const cust = document.getElementById('garage-customize');
+  if (cust) cust.classList.toggle('hidden', !garage.customize);
+  const label = document.getElementById('garage-cust-label');
+  if (label) label.textContent = garage.customize ? 'CLOSE' : 'CUSTOMIZE';
+  if (garage.customize) {
+    renderGarageSwatches();
+    renderUpgrades();
+    syncStyleButtonLabels();
+  }
+}
+
+function renderGarage() {
+  renderGarageTabs();
+  renderGarageRoster();
+  renderGaragePreviewUI();
+  if (garage.customize) {
+    renderGarageSwatches();
+    renderUpgrades();
+    syncStyleButtonLabels();
+  }
+  setGarageCustomize(garage.customize);
+}
+
+function refreshGarageLive() {
+  if (!garage.open) return;
+  drawGaragePreview();
+}
+
+function openGarage() {
+  audio.uiClick();
+  garage.open = true;
+  garage.viewId = state.selectedVeh;
+  garage.filter = 'all';
+  garage.customize = false;
+  garage.dragging = false;
+  garage.angle = 0.6;
+  const panel = document.getElementById('garage-panel');
+  if (panel) panel.classList.remove('customize-open');
+  const cust = document.getElementById('garage-customize');
+  if (cust) cust.classList.add('hidden');
+  renderGarage();
+  document.getElementById('garage-modal').classList.remove('hidden');
+  drawGaragePreview();
+}
+
+function closeGarage(silent) {
+  if (!silent) audio.uiClick();
+  garage.open = false;
+  garage.dragging = false;
+  garage.customize = false;
+  const modal = document.getElementById('garage-modal');
+  if (modal) modal.classList.add('hidden');
+  syncTopUI();
+}
+
+function garagePrimaryAction() {
+  const v = garageViewVehicle();
+  if (!v) return;
+  const owned = state.owned.includes(v.id);
+  if (owned) {
+    if (state.selectedVeh === v.id) return;
+    audio.uiClick(true);
+    state.selectedVeh = v.id;
+    state.paint = v.color;
+    saveState();
+    syncTopUI();
+    renderGarageRoster();
+    renderGaragePreviewUI();
+    drawGaragePreview();
+    return;
+  }
+  if (state.level < v.unlockLvl) return;
+  if (state.coins < v.price) return;
+  state.coins -= v.price;
+  state.owned.push(v.id);
+  state.selectedVeh = v.id;
+  state.paint = v.color;
+  audio.playCheer();
+  saveState();
+  syncTopUI();
+  renderGarage();
+  drawGaragePreview();
+}
+
+function drawGarageFallbackVehicle(pc, cx, cy, scale, color, neon, isBike, angle) {
+  pc.save();
+  pc.translate(cx, cy);
+  pc.scale(scale, scale);
+  pc.fillStyle = 'rgba(0,0,0,0.5)';
+  pc.beginPath(); pc.ellipse(0, 16, isBike ? 58 : 92, 18, 0, 0, Math.PI * 2); pc.fill();
+  pc.shadowColor = neon; pc.shadowBlur = 26;
+  pc.fillStyle = neon;
+  pc.beginPath(); pc.ellipse(0, 12, isBike ? 44 : 74, 10, 0, 0, Math.PI * 2); pc.fill();
+  pc.shadowBlur = 0;
+  if (isBike) {
+    pc.fillStyle = '#0b1120';
+    pc.beginPath(); pc.arc(-38, 12, 21, 0, Math.PI * 2); pc.fill();
+    pc.beginPath(); pc.arc(38, 12, 21, 0, Math.PI * 2); pc.fill();
+    pc.strokeStyle = neon; pc.lineWidth = 3;
+    pc.beginPath(); pc.arc(-38, 12, 14, 0, Math.PI * 2); pc.stroke();
+    pc.beginPath(); pc.arc(38, 12, 14, 0, Math.PI * 2); pc.stroke();
+    pc.fillStyle = color;
+    pc.beginPath(); pc.moveTo(-44, 6); pc.lineTo(-16, -30); pc.lineTo(26, -34); pc.lineTo(48, -4); pc.lineTo(22, 10); pc.lineTo(-28, 10); pc.closePath(); pc.fill();
+    pc.fillStyle = 'rgba(255,255,255,0.22)';
+    pc.beginPath(); pc.moveTo(-10, -28); pc.lineTo(22, -31); pc.lineTo(30, -18); pc.lineTo(-6, -16); pc.closePath(); pc.fill();
+    pc.fillStyle = '#0f172a';
+    pc.beginPath(); pc.arc(-4, -44, 13, 0, Math.PI * 2); pc.fill();
+    pc.fillStyle = '#00f0ff';
+    pc.fillRect(0, -48, 10, 5);
+  } else {
+    const bob = Math.sin(angle * 3) * 2;
+    pc.fillStyle = '#05070c';
+    pc.fillRect(-82, 4, 28, 24); pc.fillRect(54, 4, 28, 24);
+    const grad = pc.createLinearGradient(-100, -34, 100, 16);
+    grad.addColorStop(0, color); grad.addColorStop(0.5, '#ffffff'); grad.addColorStop(1, color);
+    pc.fillStyle = color;
+    pc.beginPath();
+    pc.moveTo(-96, 12); pc.quadraticCurveTo(-92, -14, -62, -20); pc.lineTo(-38, -54); pc.lineTo(32, -56); pc.lineTo(58, -22);
+    pc.quadraticCurveTo(92, -14, 96, 12); pc.closePath(); pc.fill();
+    pc.fillStyle = 'rgba(255,255,255,0.16)';
+    pc.beginPath(); pc.moveTo(-58, -18); pc.lineTo(-36, -50); pc.lineTo(-20, -50); pc.lineTo(-40, -18); pc.closePath(); pc.fill();
+    pc.fillStyle = 'rgba(5,10,22,0.9)';
+    pc.beginPath(); pc.moveTo(-34, -50); pc.lineTo(28, -52); pc.lineTo(48, -24); pc.lineTo(-46, -22); pc.closePath(); pc.fill();
+    pc.fillStyle = '#04060c';
+    pc.fillRect(-78, 6, 30, 14); pc.fillRect(48, 6, 30, 14);
+    pc.fillStyle = '#ff3b4e';
+    pc.fillRect(-76, -10, 34, 8); pc.fillRect(42, -10, 34, 8);
+    pc.fillStyle = neon;
+    pc.fillRect(-52, 18 + bob * 0.2, 104, 5);
+  }
+  pc.restore();
+}
+
+function drawGaragePreview() {
+  const cv = document.getElementById('garage-preview-canvas');
+  if (!cv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.max(200, cv.clientWidth || 640), ch = Math.max(160, cv.clientHeight || 380);
+  const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
+  if (cv.width !== tw) cv.width = tw;
+  if (cv.height !== th) cv.height = th;
+  const pc = cv.getContext ? cv.getContext('2d') : null;
+  if (!pc) return;
+  pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pc.clearRect(0, 0, cw, ch);
+
+  const bg = pc.createRadialGradient(cw * 0.5, ch * 0.42, 10, cw * 0.5, ch * 0.52, Math.max(cw, ch) * 0.78);
+  bg.addColorStop(0, '#263354'); bg.addColorStop(0.45, '#111827'); bg.addColorStop(1, '#060910');
+  pc.fillStyle = bg; pc.fillRect(0, 0, cw, ch);
+
+  pc.save();
+  const beam = pc.createLinearGradient(cw * 0.5, 0, cw * 0.5, ch * 0.74);
+  beam.addColorStop(0, 'rgba(255,174,0,0.22)'); beam.addColorStop(1, 'rgba(255,174,0,0)');
+  pc.fillStyle = beam;
+  pc.beginPath(); pc.moveTo(cw * 0.4, 0); pc.lineTo(cw * 0.6, 0); pc.lineTo(cw * 0.82, ch * 0.74); pc.lineTo(cw * 0.18, ch * 0.74); pc.closePath(); pc.fill();
+  pc.restore();
+
+  const v = garageViewVehicle();
+  const isBike = v.type === 'BIKE';
+  const color = garagePreviewColor(v);
+  const neon = state.neon;
+  const cx = cw * 0.5, cy = ch * 0.58;
+  const rx = Math.min(cw * 0.34, ch * 0.42, 220), ry = rx * 0.30;
+
+  const glow = pc.createRadialGradient(cx, cy, 6, cx, cy, rx * 1.02);
+  glow.addColorStop(0, neon + '66'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  pc.fillStyle = glow; pc.beginPath(); pc.ellipse(cx, cy, rx * 1.02, ry * 1.02, 0, 0, Math.PI * 2); pc.fill();
+  pc.strokeStyle = 'rgba(255,174,0,0.55)'; pc.lineWidth = 2.5;
+  pc.beginPath(); pc.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); pc.stroke();
+  for (let i = 0; i < 24; i++) {
+    const a = garage.angle + (i / 24) * Math.PI * 2;
+    const x1 = cx + Math.cos(a) * rx * 0.88, y1 = cy + Math.sin(a) * ry * 0.88;
+    const x2 = cx + Math.cos(a) * rx, y2 = cy + Math.sin(a) * ry;
+    pc.strokeStyle = i % 3 === 0 ? '#ffae00' : 'rgba(255,255,255,0.22)';
+    pc.lineWidth = 1.6;
+    pc.beginPath(); pc.moveTo(x1, y1); pc.lineTo(x2, y2); pc.stroke();
+  }
+
+  const scale = Math.max(0.72, Math.min(1.75, Math.min(cw / (isBike ? 330 : 430), ch / 250)));
+  let drawn = false;
+  if (window.VehicleRenderer && window.VehicleRenderer.draw) {
+    try {
+      drawn = window.VehicleRenderer.draw(pc, {
+        cx, cy: cy - 4, scale, angle: garage.angle, bodyColor: color, neonColor: neon, isBike, lean: 0,
+        vehId: v.id, showroom: true, rimIdx: state.rimIdx, spoilerIdx: state.spoilerIdx, exhaustIdx: state.exhaustIdx
+      });
+    } catch (e) { drawn = false; }
+  }
+  if (!drawn) drawGarageFallbackVehicle(pc, cx, cy - 6, scale, color, neon, isBike, garage.angle);
+
+  const vg = pc.createLinearGradient(0, ch * 0.72, 0, ch);
+  vg.addColorStop(0, 'rgba(4,7,13,0)'); vg.addColorStop(1, 'rgba(4,7,13,0.55)');
+  pc.fillStyle = vg; pc.fillRect(0, ch * 0.72, cw, ch * 0.28);
 }
 
 function trackSvg(t) {
@@ -2808,9 +3892,26 @@ document.getElementById('loading-screen').onclick = () => { if (loadPct >= 100) 
 
 // Menu Button Bindings
 document.getElementById('btn-launch-race').onclick = startRace;
-document.getElementById('btn-open-garage').onclick = () => { audio.uiClick(); renderGarage(); renderUpgrades(); document.getElementById('garage-modal').classList.remove('hidden'); };
-document.getElementById('btn-close-garage').onclick = () => { audio.uiClick(); document.getElementById('garage-modal').classList.add('hidden'); };
-document.getElementById('btn-open-tracks').onclick = () => { audio.uiClick(); renderTracks(); document.getElementById('track-modal').classList.remove('hidden'); };
+document.getElementById('btn-open-garage').onclick = () => openGarage();
+document.getElementById('btn-close-garage').onclick = () => closeGarage(false);
+const closeGarageX = document.getElementById('btn-close-garage-x');
+if (closeGarageX) closeGarageX.onclick = () => closeGarage(false);
+document.getElementById('btn-garage-primary').onclick = () => garagePrimaryAction();
+document.getElementById('btn-garage-customize-toggle').onclick = () => {
+  const v = garageViewVehicle();
+  if (!(state.owned.includes(v.id) && state.selectedVeh === v.id)) return;
+  audio.uiClick();
+  setGarageCustomize(!garage.customize);
+  if (garage.open) renderGaragePreviewUI();
+};
+const garageCustDone = document.getElementById('btn-garage-customize-done');
+if (garageCustDone) garageCustDone.onclick = () => { audio.uiClick(); setGarageCustomize(false); if (garage.open) renderGaragePreviewUI(); };
+const openTracksModal = () => { audio.uiClick(); renderTracks(); document.getElementById('track-modal').classList.remove('hidden'); };
+document.getElementById('btn-open-tracks').onclick = openTracksModal;
+document.getElementById('btn-hero-track').onclick = openTracksModal;
+document.getElementById('btn-plate-track').onclick = openTracksModal;
+document.getElementById('btn-open-goals').onclick = () => { audio.uiClick(); renderGoals(); document.getElementById('goals-modal').classList.remove('hidden'); };
+document.getElementById('btn-close-goals').onclick = () => { audio.uiClick(); document.getElementById('goals-modal').classList.add('hidden'); };
 document.getElementById('btn-close-tracks').onclick = () => { audio.uiClick(); document.getElementById('track-modal').classList.add('hidden'); };
 document.getElementById('btn-settings').onclick = () => { audio.uiClick(); document.getElementById('settings-modal').classList.remove('hidden'); };
 document.getElementById('btn-close-settings').onclick = () => { audio.uiClick(); document.getElementById('settings-modal').classList.add('hidden'); };
@@ -2833,7 +3934,9 @@ document.getElementById('btn-quit-race').onclick = () => {
   audio.stopEDM();
   audio.updateEngine(0, 50, false, false, false);
   document.getElementById('race-hud').classList.add('hidden');
+  hideRaceHint(false);
   document.getElementById('main-menu').classList.remove('hidden');
+  syncTopUI();
 };
 document.getElementById('btn-continue').onclick = () => {
   audio.uiClick();
@@ -2883,31 +3986,48 @@ document.getElementById('btn-lang').onclick = () => {
 const RIMS = ['PRO', 'FORGED', 'CARBON', 'NEON RING'];
 const SPOILERS = ['GT WING', 'SWAN NECK', 'AERO BLADE'];
 const EXHAUSTS = ['V12 ROAR', 'TITANIUM', 'TURBO POP'];
-document.getElementById('btn-upg-rims').onclick = (e) => {
+function syncStyleButtonLabels() {
+  const rims = document.getElementById('btn-upg-rims');
+  if (rims) rims.textContent = `RIMS: ${RIMS[state.rimIdx]}`;
+  const spoiler = document.getElementById('btn-upg-spoiler');
+  if (spoiler) spoiler.textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
+  const exhaust = document.getElementById('btn-upg-exhaust');
+  if (exhaust) exhaust.textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
+  const tune = document.getElementById('btn-upg-tune');
+  if (tune) tune.textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
+  if (window.VehicleRenderer && window.VehicleRenderer.clearCache) {
+    // sprites cache rim/spoiler/exhaust looks; stale entries are keyed per look anyway
+  }
+}
+document.getElementById('btn-upg-rims').onclick = () => {
   audio.uiClick(); state.rimIdx = (state.rimIdx + 1) % RIMS.length;
-  e.target.textContent = `RIMS: ${RIMS[state.rimIdx]}`;
+  syncStyleButtonLabels();
   saveState();
+  refreshGarageLive();
 };
-document.getElementById('btn-upg-spoiler').onclick = (e) => {
+document.getElementById('btn-upg-spoiler').onclick = () => {
   audio.uiClick(); state.spoilerIdx = (state.spoilerIdx + 1) % SPOILERS.length;
-  e.target.textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
+  syncStyleButtonLabels();
   saveState();
+  refreshGarageLive();
 };
-document.getElementById('btn-upg-exhaust').onclick = (e) => {
+document.getElementById('btn-upg-exhaust').onclick = () => {
   audio.uiClick(true); state.exhaustIdx = (state.exhaustIdx + 1) % EXHAUSTS.length;
-  e.target.textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
+  syncStyleButtonLabels();
   saveState();
+  refreshGarageLive();
 };
-document.getElementById('btn-upg-tune').onclick = (e) => {
+document.getElementById('btn-upg-tune').onclick = () => {
   if (state.coins >= 500 && state.tuneLevel < 5) {
     state.coins -= 500;
     state.tuneLevel++;
     audio.playCheer();
     syncTopUI();
-    e.currentTarget.textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
+    syncStyleButtonLabels();
     saveState();
     renderUpgrades();
     renderHeroStats();
+    refreshGarageLive();
   }
 };
 
@@ -2971,10 +4091,7 @@ document.getElementById('btn-fx-mode').onclick = (e) => {
   document.getElementById('vol-slider').value = volPct;
   document.getElementById('vol-label').textContent = `${volPct}%`;
   document.getElementById('btn-mute-toggle').textContent = state.muted ? 'SOUND: MUTED' : 'SOUND: ON';
-  document.getElementById('btn-upg-rims').textContent = `RIMS: ${RIMS[state.rimIdx]}`;
-  document.getElementById('btn-upg-spoiler').textContent = `SPOILER: ${SPOILERS[state.spoilerIdx]}`;
-  document.getElementById('btn-upg-exhaust').textContent = `EXHAUST: ${EXHAUSTS[state.exhaustIdx]}`;
-  document.getElementById('btn-upg-tune').textContent = state.tuneLevel >= 5 ? 'MAX TUNE (LVL 5)' : `TUNE +1 (500) • LVL ${state.tuneLevel}`;
+  syncStyleButtonLabels();
   document.getElementById('btn-fx-mode').textContent = `3D FX: ${fxModeLabel()}`;
   if (window.RT_Engine && window.RT_Engine.setQualityMode) window.RT_Engine.setQualityMode(state.fxMode, updateFxStatus);
   syncDailyButton();

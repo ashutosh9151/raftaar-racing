@@ -1,8 +1,9 @@
 /* ============================================================================
    RAFTAAR 3D — Racing line AI
    Seven rivals follow the pre-computed racing line, brake for upcoming corners
-   using the track's corner-speed profile, overtake slower cars, avoid contact
-   and rubber-band gently to keep races close. Police units box the player in.
+   using the track's corner-speed profile, overtake slower rivals and rubber-band
+   gently to keep races close. Rivals never auto-dodge the player, so contact
+   with the player is handled by real collision physics. Police units box the player in.
    Classic script (no modules). Works on plain rival objects (r.z, r.x, r.speed).
    ============================================================================ */
 (function () {
@@ -105,9 +106,9 @@
         const o = rivals[j];
         consider(o.z, o.x, o.speed, false);
       }
-      if (mode !== 'timetrial' && !(r.isPolice && mode === 'police')) {
-        consider(pz, px, race.speed || 250, true);
-      }
+      // NOTE: rivals intentionally do NOT consider the player here — no auto-dodge and
+      // no phantom slowdown. If the player steers into a rival, race.js resolves the hit.
+      // (Police mode already targets the player's lane above to box them in.)
       if (r.overtakeT > 0) {
         r.overtakeT -= dt;
         const w = clamp(r.overtakeT / 1.2, 0, 1);
