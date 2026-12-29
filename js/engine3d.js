@@ -77,7 +77,7 @@
     '}',
     'float fbm(vec2 p) {',
     '  float v = 0.0; float a = 0.5;',
-    '  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(7.1, 3.7); a *= 0.5; }',
+    '  for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(7.1, 3.7); a *= 0.5; }',
     '  return v;',
     '}',
     'void main() {',
@@ -120,6 +120,7 @@
   let time = 0, camFov = 62, sunDirV = new T.Vector3(-0.55, 0.16, -0.82).normalize();
   let camReady = false;
   let fpsTimer = 0, fpsFrames = 0, curFps = 60, lowStreak = 0, highStreak = 0;
+  let touchDevice = false;
   let playerWheelAngle = 0, lastSpeed = 0, accelSmooth = 0, flashVal = 0;
   let lastPlayerPos = new T.Vector3(), camShake = 0;
 
@@ -136,6 +137,10 @@
   }
   function disposeCar(car) {
     if (!car) return;
+    if (car.userData && car.userData.factory && car.userData.factoryRoot && window.CarFactory && window.CarFactory.disposeGroup) {
+      window.CarFactory.disposeGroup(car.userData.factoryRoot);
+      return;
+    }
     const shared = window.RT_CarLoft.sharedMats ? window.RT_CarLoft.sharedMats() : {};
     const sharedList = Object.keys(shared).map(k => shared[k]);
     const mats = [];
@@ -172,7 +177,8 @@
     canvas = document.getElementById('race-canvas');
     if (!canvas) { failed = true; return false; }
     try {
-      renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
+      touchDevice = (navigator.maxTouchPoints || 0) > 0;
+      renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !touchDevice, alpha: false, stencil: false, powerPreference: 'high-performance' });
     } catch (e) {
       console.warn('[RT_Engine] WebGL unavailable, using 2D fallback', e);
       failed = true;
@@ -342,13 +348,68 @@
   }
 
   /* ------------------------------ CARS ------------------------------------ */
-  function buildCars(opts) {
-    const p = opts.player || {};
-    playerCar = window.RT_CarLoft.createCar({
+  // Build the player car from the same CarFactory model the showroom/garage draws
+  // (GLB clone when loaded, procedural per-vehicle model otherwise) so the car you
+  // pick in the lobby is the exact car you drive in the race. Falls back to the
+  // lightweight loft car only if CarFactory is not present.
+  function buildPlayerCar(p) {
+    const F = window.CarFactory;
+    if (F && F.create) {
+      try {
+        const isBike = p.type === 'BIKE';
+        const veh = { id: p.id || 'falcon_gt', type: isBike ? 'BIKE' : 'CAR', color: p.paint || '#ff1e38' };
+        const model = F.create(veh, {
+          paint: p.paint || '#ff1e38', neon: p.neon || '#00f0ff',
+          rimIdx: p.rimStyle || 0, spoilerIdx: p.spoilerStyle || 0, exhaustIdx: p.exhaustStyle || 0,
+          number: p.number != null ? p.number : 7
+        });
+        if (model) {
+          const root = new T.Group();
+          const chassisGroup = new T.Group();
+          const flip = new T.Group();
+          flip.rotation.y = Math.PI; // CarFactory models face -Z, the track expects +Z forward
+          flip.add(model);
+          chassisGroup.add(flip);
+          root.add(chassisGroup);
+          const ud = model.userData || {};
+          const wheels = [];
+          for (const w of (ud.wheels || [])) wheels.push({ spin: w, steer: null });
+          for (const pv of (ud.frontPivots || [])) {
+            const fw = pv.children && pv.children[0];
+            if (fw) wheels.push({ spin: fw, steer: pv });
+          }
+          root.userData = {
+            kind: ud.kind || (isBike ? 'bike' : 'car'),
+            isBike,
+            factory: true,
+            factoryRoot: model,
+            spinSign: -1,
+            chassis: chassisGroup,
+            wheels,
+            flames: ud.flames || [],
+            wheelR: ud.wheelRadius || 0.35,
+            tailMats: ud.tailMats || [],
+            paintMats: ud.paintMats || [],
+            neonMats: ud.neonMats || [],
+            headGlow: null,
+            neonMesh: null
+          };
+          return root;
+        }
+      } catch (e) {
+        console.warn('[RT_Engine] CarFactory player failed, using loft fallback', e);
+      }
+    }
+    return window.RT_CarLoft.createCar({
       id: p.id || 'falcon_gt', type: p.type || 'CAR', paint: p.paint || '#ff1e38', neon: p.neon || '#00f0ff',
       isPlayer: true, isPolice: false, rimStyle: p.rimStyle || 0, spoilerStyle: p.spoilerStyle || 0,
       number: p.number != null ? p.number : 7
     });
+  }
+
+  function buildCars(opts) {
+    const p = opts.player || {};
+    playerCar = buildPlayerCar(p);
     setLayerRecursive(playerCar, 1);
     playerCar.traverse(o => {
       if (o.isMesh) {
@@ -404,19 +465,25 @@
     qualityLevel = clamp(level, 0, 2);
     let shadowSize;
     if (qualityMode === 'performance' || qualityLevel === 0) {
-      dprCap = 1.0; shadowSize = 512; postfx.enabled = { bloom: false, rays: false, motion: false };
+      dprCap = 0.72; shadowSize = 0; postfx.enabled = { bloom: false, rays: false, motion: false };
     } else if (qualityLevel === 1) {
-      dprCap = 1.25; shadowSize = 1024; postfx.enabled = { bloom: true, rays: false, motion: false };
+      dprCap = 1.0; shadowSize = 1024; postfx.enabled = { bloom: true, rays: false, motion: false };
     } else {
-      dprCap = 1.65; shadowSize = 2048; postfx.enabled = { bloom: true, rays: true, motion: true };
+      dprCap = 1.5; shadowSize = 2048; postfx.enabled = { bloom: true, rays: true, motion: true };
     }
+    if (renderer && renderer.shadowMap) renderer.shadowMap.enabled = shadowSize > 0;
     if (sunLight) {
-      if (sunLight.shadow.mapSize.x !== shadowSize) {
+      // Shadow map pass is the biggest cost on phones: skip it in performance mode.
+      sunLight.castShadow = shadowSize > 0;
+      if (shadowSize > 0 && sunLight.shadow.mapSize.x !== shadowSize) {
         sunLight.shadow.mapSize.set(shadowSize, shadowSize);
         if (sunLight.shadow.map) {
           sunLight.shadow.map.dispose();
           sunLight.shadow.map = null;
         }
+      } else if (shadowSize === 0 && sunLight.shadow.map) {
+        sunLight.shadow.map.dispose();
+        sunLight.shadow.map = null;
       }
     }
     resize();
@@ -429,10 +496,7 @@
     if (!inited) return;
     if (mode === 'performance') applyQuality(0);
     else if (mode === 'full') applyQuality(2);
-    else {
-      const mobile = (navigator.maxTouchPoints || 0) > 0;
-      applyQuality(mobile ? 1 : 2);
-    }
+    else applyQuality(touchDevice ? 0 : 2);
   }
 
   /* ------------------------------ START ----------------------------------- */
@@ -481,10 +545,7 @@
     canvas.classList.remove('hidden');
     if (qualityMode === 'performance') applyQuality(0);
     else if (qualityMode === 'full') applyQuality(2);
-    else {
-      const mobile = (navigator.maxTouchPoints || 0) > 0;
-      applyQuality(mobile ? 1 : 2);
-    }
+    else applyQuality(touchDevice ? 0 : 2);
 
     running = true;
     return true;
@@ -533,7 +594,7 @@
     const wheels = ud.wheels || [];
     for (let i = 0; i < wheels.length; i++) {
       const w = wheels[i];
-      if (w.spin) w.spin.rotation.x = ud.spinAngle;
+      if (w.spin) w.spin.rotation.x = ud.spinAngle * (ud.spinSign || 1);
       if (w.steer) w.steer.rotation.y = -steerYaw * 0.85;
     }
     // nitro flames
@@ -641,8 +702,9 @@
   }
 
   /* ------------------------------ FRAME ----------------------------------- */
-  function frame(dt) {
+  function frame(dt, rawDt) {
     if (!running || !getState || !renderer) return;
+    const realDt = Math.min(0.25, Math.max(0.001, rawDt != null ? rawDt : (dt || 0.016)));
     dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
     const st = getState();
     if (!st) return;
@@ -711,7 +773,7 @@
     }
 
     /* ---- particles emission ---- */
-    const emitMul = qualityLevel === 0 ? 0.45 : 1;
+    const emitMul = qualityLevel === 0 ? 0.35 : 1;
     const rnd = Math.random;
     const drifting = !!st.drifting && st.speed > 70;
     if (drifting) {
@@ -792,9 +854,9 @@
       camLook.copy(vLook);
       camReady = true;
     } else {
-      const k = 1 - Math.exp(-dt * (countdown > 0.08 ? 4.2 : 7.5));
+      const k = 1 - Math.exp(-dt * (countdown > 0.08 ? 4.6 : 9.5));
       camera.position.lerp(vTmp, k);
-      camLook.lerp(vLook, 1 - Math.exp(-dt * 9));
+      camLook.lerp(vLook, 1 - Math.exp(-dt * 12));
     }
     if (camera.position.y < 0.55) camera.position.y = 0.55;
     // camera shake from nitro / crashing / collision wobble
@@ -808,7 +870,7 @@
     camera.lookAt(camLook);
 
     const targetFov = 60 + speedN * 14 + (st.nitroActive ? 7 : 0);
-    camFov += (targetFov - camFov) * Math.min(1, dt * 4.2);
+    camFov += (targetFov - camFov) * Math.min(1, dt * 5.5);
     camera.fov = camFov;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -856,15 +918,15 @@
 
     /* ---- adaptive quality (turn off god rays + motion blur when FPS drops) ---- */
     fpsFrames++;
-    fpsTimer += dt;
+    fpsTimer += realDt;
     if (fpsTimer >= 0.75) {
       curFps = fpsFrames / fpsTimer;
       fpsFrames = 0; fpsTimer = 0;
       if (qualityMode === 'auto') {
-        if (curFps < 46 && qualityLevel > 0) {
+        if (curFps < 44 && qualityLevel > 0) {
           lowStreak++; highStreak = 0;
           if (lowStreak >= 2) { applyQuality(qualityLevel - 1); lowStreak = 0; }
-        } else if (curFps > 57 && qualityLevel < 2) {
+        } else if (curFps > 57 && qualityLevel < (touchDevice ? 1 : 2)) {
           highStreak++; lowStreak = 0;
           if (highStreak >= 8) { applyQuality(qualityLevel + 1); highStreak = 0; }
         } else {
@@ -884,10 +946,16 @@
     setQualityMode: setQualityMode,
     getQuality: qualityLabel,
     getStats: function () {
+      const pud = playerCar && playerCar.userData ? playerCar.userData : null;
+      const pcol = pud && pud.paintMats && pud.paintMats[0] && pud.paintMats[0].color;
       return {
         running: running, fps: curFps, level: qualityLevel, quality: qualityLabel(),
         halfFloat: inited ? postfx.isHalf : false,
-        track: trackGroup && trackGroup.userData.stats ? trackGroup.userData.stats : null
+        track: trackGroup && trackGroup.userData.stats ? trackGroup.userData.stats : null,
+        playerModel: pud ? (pud.factory ? 'factory' : 'loft') : null,
+        playerVehId: pud && pud.factoryRoot && pud.factoryRoot.userData ? (pud.factoryRoot.userData.vehId || null) : null,
+        playerPaint: pcol ? '#' + pcol.getHexString() : null,
+        playerWheels: pud && pud.wheels ? pud.wheels.length : 0
       };
     },
     isRunning: function () { return running; }

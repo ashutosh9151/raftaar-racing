@@ -731,7 +731,7 @@
   .veh-card.equipped { border-color: rgba(255, 180, 0, 0.75); }
   .veh-card.locked .veh-thumb-wrap canvas { filter: saturate(0.72) brightness(0.84); }
   .veh-thumb-wrap { position: relative; height: 66px; border-radius: 9px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #2a3654 0%, #131a2b 62%, #0a0e18 100%); border: 1px solid rgba(255, 255, 255, 0.07); display: flex; align-items: center; justify-content: center; }
-  .veh-thumb-canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+  .veh-thumb-canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; object-fit: contain; }
   .garage-action-row .btn:disabled { opacity: 0.55; }
   .garage-action-row .btn:active:not(:disabled) { transform: scale(0.985); }
   .veh-thumb-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--c, #ffb400); font-size: 28px; }
@@ -905,14 +905,14 @@
   /* ===== Garage responsive ===== */
   @media (max-width: 900px) and (min-height: 481px), (orientation: portrait) {
     .garage-screen { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
-    .garage-head { gap: 8px; }
+    .garage-head { gap: 8px; width: min(720px, 100%); }
     .garage-head-title .modal-sub { display: none; }
     .garage-head-title .modal-title { font-size: 16px; }
     .garage-back { height: 34px; padding: 0 10px; font-size: 11px; }
     .garage-wallet .level-pill { display: none; }
     .garage-wallet .pill { height: 32px; font-size: 11.5px; padding: 0 9px; }
-    .garage-body { display: flex; flex-direction: column; gap: 7px; }
-    .garage-stage { flex: 0 0 auto; height: clamp(210px, 36vh, 340px); }
+    .garage-body { display: flex; flex-direction: column; gap: 7px; width: min(720px, 100%); }
+    .garage-stage { flex: 0 0 auto; height: clamp(220px, 32vh, 380px); }
     .garage-stage-info { padding: 8px 10px; left: 8px; right: 8px; bottom: 8px; border-radius: 12px; }
     .garage-stage-top { left: 8px; right: 8px; top: 8px; }
     .garage-name { font-size: 21px; }
@@ -923,13 +923,23 @@
     .garage-action-row #btn-garage-primary { padding: 10px 12px; font-size: 12.5px; }
     .garage-action-row #btn-garage-customize-toggle { padding: 9px 10px; font-size: 10.5px; }
     .garage-tab { padding: 6px 8px; font-size: 9.5px; }
-    .garage-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .garage-roster { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
     .veh-thumb-wrap { height: 60px; }
     .garage-customize { padding: 9px 10px; gap: 8px; border-radius: 13px; }
     .garage-customize-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .garage-customize .upgrade-rows { grid-template-columns: 1fr; }
     .garage-customize .swatch { width: 26px; height: 26px; }
     .garage-style-btns { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  /* Desktop-site mode on a portrait phone: viewport is ~980px wide but still tall.
+     Keep the garage in a comfortable centred column instead of a stretched desktop grid. */
+  @media (min-width: 901px) and (orientation: portrait) {
+    .garage-head, .garage-body { width: min(680px, 100%); }
+    .garage-body { display: flex; flex-direction: column; gap: 8px; }
+    .garage-stage { flex: 0 0 auto; height: clamp(230px, 30vh, 360px); }
+    .garage-panel { flex: 1 1 auto; gap: 7px; }
+    .garage-roster { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 7px; }
+    .garage-head-title .modal-sub { display: block; }
   }
   @media (max-width: 360px) and (orientation: portrait) {
     .garage-roster { gap: 5px; }
@@ -2139,7 +2149,7 @@ function startRace() {
         qualityMode: state.fxMode || 'auto',
         player: {
           id: veh.id, type: veh.type, paint: state.paint, neon: state.neon,
-          rimStyle: state.rimIdx, spoilerStyle: state.spoilerIdx, number: 7
+          rimStyle: state.rimIdx, spoilerStyle: state.spoilerIdx, exhaustStyle: state.exhaustIdx, number: 7
         },
         rivals: race.rivals,
         getState: () => race,
@@ -2247,6 +2257,7 @@ function finishRace(won = true) {
 
 // --- UPDATE LOOP ---
 let lastTime = performance.now();
+let hudTick = 0, minimapTick = 0, minimapCache = null;
 function update(dt) {
   if (!race.active) {
     if (garage.open) {
@@ -2283,7 +2294,7 @@ function update(dt) {
     const steerInput = (right ? 1 : 0) - (left ? 1 : 0);
     race.steer = steerInput;
     race.braking = !!brake;
-    race.steerSm += (steerInput - race.steerSm) * Math.min(1, dt * 11);
+    race.steerSm += (steerInput - race.steerSm) * Math.min(1, dt * 15);
 
     if (gas || race.nitroActive) {
       race.speed = Math.min(maxSpeed, race.speed + accelRate * dt);
@@ -2321,7 +2332,7 @@ function update(dt) {
     const yawGain = isDrifting ? 0.55 : 0.26;
     const yawMax = isDrifting ? 0.55 : 0.34;
     const targetHeading = Math.max(-yawMax, Math.min(yawMax, race.steerSm * speedFactor * yawGain + race.vx * 0.045));
-    race.heading += (targetHeading - race.heading) * Math.min(1, dt * (isDrifting ? 7.5 : 9));
+    race.heading += (targetHeading - race.heading) * Math.min(1, dt * (isDrifting ? 8.5 : 11));
 
     // Rumble strip / curb (just inside the edge): slight drag
     if (Math.abs(race.x) > 0.86 && Math.abs(race.x) <= 0.95 && race.speed > 60) {
@@ -2505,7 +2516,8 @@ function update(dt) {
     audio.updateEngine(race.speed, veh.pitch, race.nitroActive, isDrifting, state.selectedMode === 'police');
   }
 
-  // Update HUD DOM
+  // Update HUD DOM — throttled so DOM layout + minimap redraws don't eat frame time
+  if ((hudTick++ % 3) !== 0) return;
   const dispSpeed = Math.round(race.speed * 1.12);
   document.getElementById('speed-val').textContent = dispSpeed;
   document.getElementById('gear-val').textContent = Math.min(6, Math.floor(dispSpeed / 56) + 1);
@@ -2534,7 +2546,7 @@ function update(dt) {
   const nitroPct = document.getElementById('nitro-pct');
   if (nitroPct) nitroPct.textContent = `${Math.round(race.nitro)}%`;
 
-  drawMinimap();
+  if ((minimapTick++ % 2) === 0) drawMinimap();
 }
 
 // --- 3D RENDERING (SHOWROOM & PERSPECTIVE TRACK) ---
@@ -3031,8 +3043,15 @@ function drawMinimap() {
   const track = getCurrentTrack();
   const mapInfo = (window.RT_Track && window.RT_Track.getInfo) ? window.RT_Track.getInfo(track.id) : null;
   const pts = (mapInfo && mapInfo.minimap) ? mapInfo.minimap : (TRACK_SHAPES[track.id] || TRACK_SHAPES.mumbai);
-  const pad = S * 0.17;
-  const map = pts.map(p => [pad + (p[0] / 100) * (S - pad * 2), pad + (p[1] / 100) * (S - pad * 2)]);
+  const cacheKey = track.id + ':' + S + ':' + pts.length;
+  if (!minimapCache || minimapCache.key !== cacheKey) {
+    const pad = S * 0.17;
+    minimapCache = {
+      key: cacheKey,
+      map: pts.map(p => [pad + (p[0] / 100) * (S - pad * 2), pad + (p[1] / 100) * (S - pad * 2)])
+    };
+  }
+  const map = minimapCache.map;
   const trace = () => {
     mctx.beginPath();
     map.forEach((p, i) => (i === 0 ? mctx.moveTo(p[0], p[1]) : mctx.lineTo(p[0], p[1])));
@@ -3080,11 +3099,12 @@ function drawMinimap() {
 }
 
 function mainLoop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const rawDt = Math.max(0, Math.min(0.25, (now - lastTime) / 1000));
+  const dt = Math.min(0.05, rawDt);
   lastTime = now;
   update(dt);
   if (race.active) {
-    if (race.use3D && window.RT_Engine) window.RT_Engine.frame(dt);
+    if (race.use3D && window.RT_Engine) window.RT_Engine.frame(dt, rawDt);
     else drawRace();
   } else {
     if (window.RT_Engine && window.RT_Engine.isRunning && window.RT_Engine.isRunning()) {
@@ -3418,32 +3438,36 @@ function renderGarageTabs() {
 function paintGarageThumb(canvas, v) {
   if (!canvas) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const tw = Math.round(150 * dpr), th = Math.round(66 * dpr);
+  // Match the bitmap to the real card box so the car never gets stretched horizontally
+  const cw = canvas.clientWidth || 150, ch = canvas.clientHeight || 66;
+  const tw = Math.max(60, Math.round(cw * dpr)), th = Math.max(32, Math.round(ch * dpr));
   canvas.width = tw; canvas.height = th;
   const tc = canvas.getContext ? canvas.getContext('2d') : null;
   if (!tc) return;
   tc.clearRect(0, 0, tw, th);
-  const g = tc.createRadialGradient(tw * 0.5, th * 0.58, 4, tw * 0.5, th * 0.58, tw * 0.62);
+  const g = tc.createRadialGradient(tw * 0.5, th * 0.58, 4, tw * 0.5, th * 0.58, Math.max(tw, th * 2) * 0.62);
   g.addColorStop(0, '#2a3654'); g.addColorStop(0.6, '#131a2b'); g.addColorStop(1, '#0a0e18');
   tc.fillStyle = g; tc.fillRect(0, 0, tw, th);
   const isBike = v.type === 'BIKE';
   let drawn = false;
   if (window.VehicleRenderer && window.VehicleRenderer.draw) {
     try {
+      const tScale = Math.min(tw / (isBike ? 184 : 246), th / (isBike ? 123 : 165));
       drawn = window.VehicleRenderer.draw(tc, {
-        cx: tw * 0.5, cy: th * 0.70, scale: Math.min(tw / (isBike ? 196 : 252), th / 86), angle: 0,
+        cx: tw * 0.5, cy: th * 0.80, scale: tScale, angle: 0,
         bodyColor: v.color, neonColor: NEONS[0], isBike, vehId: v.id, showroom: false,
         rimIdx: 0, spoilerIdx: 0, exhaustIdx: 0
       });
     } catch (e) { drawn = false; }
   }
   if (drawn) return;
-  // 2D fallback silhouette
+  // 2D fallback silhouette — width capped by height so wide cards don't smear the car
+  const unitW = Math.min(tw, th * 2.2);
   tc.save();
   tc.translate(tw * 0.5, th * 0.60);
-  tc.shadowColor = v.color; tc.shadowBlur = tw * 0.03;
+  tc.shadowColor = v.color; tc.shadowBlur = unitW * 0.03;
   tc.fillStyle = v.color;
-  const bw = tw * (isBike ? 0.50 : 0.64), bh = th * (isBike ? 0.36 : 0.46);
+  const bw = unitW * (isBike ? 0.50 : 0.64), bh = th * (isBike ? 0.36 : 0.46);
   if (isBike) {
     tc.beginPath(); tc.arc(-bw * 0.36, bh * 0.34, bh * 0.34, 0, Math.PI * 2); tc.fill();
     tc.beginPath(); tc.arc(bw * 0.36, bh * 0.34, bh * 0.34, 0, Math.PI * 2); tc.fill();
@@ -3521,14 +3545,14 @@ function renderGarageRoster() {
       renderGaragePreviewUI();
       drawGaragePreview();
     };
+    list.appendChild(card);
     const holder = card.querySelector ? card.querySelector('.veh-thumb-wrap') : null;
     const thumb = document.createElement('canvas');
     thumb.className = 'veh-thumb-canvas';
-    paintGarageThumb(thumb, v);
     const target = holder || card;
     target.appendChild(thumb);
     if (holder && holder.classList) holder.classList.add('has-thumb');
-    list.appendChild(card);
+    paintGarageThumb(thumb, v);
   });
 }
 
@@ -3676,8 +3700,8 @@ function openGarage() {
   if (panel) panel.classList.remove('customize-open');
   const cust = document.getElementById('garage-customize');
   if (cust) cust.classList.add('hidden');
-  renderGarage();
   document.getElementById('garage-modal').classList.remove('hidden');
+  renderGarage();
   drawGaragePreview();
 }
 
@@ -3798,7 +3822,7 @@ function drawGaragePreview() {
   const color = garagePreviewColor(v);
   const neon = state.neon;
   const cx = cw * 0.5, cy = ch * 0.58;
-  const rx = Math.min(cw * 0.34, ch * 0.42, 220), ry = rx * 0.30;
+  const rx = Math.min(cw * 0.34, ch * 0.42, 224), ry = rx * 0.30;
 
   const glow = pc.createRadialGradient(cx, cy, 6, cx, cy, rx * 1.02);
   glow.addColorStop(0, neon + '66'); glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3814,7 +3838,7 @@ function drawGaragePreview() {
     pc.beginPath(); pc.moveTo(x1, y1); pc.lineTo(x2, y2); pc.stroke();
   }
 
-  const scale = Math.max(0.72, Math.min(1.75, Math.min(cw / (isBike ? 330 : 430), ch / 250)));
+  const scale = Math.max(0.74, Math.min(1.62, Math.min(cw / (isBike ? 340 : 430), ch / 240)));
   let drawn = false;
   if (window.VehicleRenderer && window.VehicleRenderer.draw) {
     try {
