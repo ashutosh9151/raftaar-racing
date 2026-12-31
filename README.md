@@ -1,4 +1,4 @@
-<div align="center" bg color="color">
+<div align="center" bgcolor="white">
 
 <img src="assets/splash.png" width="160" alt="RAFTAAR App Icon" />
 
